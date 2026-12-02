@@ -1,3 +1,5 @@
+<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+
 # AI 动手学习示例：从机器学习到大模型 Agent
 
 一组可以动手运行的 AI 示例，**从零开始**，一路走到大模型应用（RAG、Agent）。每个示例都附带测试数据、带注释的代码，以及一份写明运行命令和**真实运行结果**的 README。
@@ -187,6 +189,7 @@ docker compose down -v
 ```
 AI/
 ├── README.md                 # 本文件
+├── README_EN.md              # 本文件的英文版
 ├── AI_学习路线.md             # 12 周从零开始的学习计划
 ├── AI_术语表.md               # 名词解释
 ├── docker-compose.yml        # Ollama + Python lab
