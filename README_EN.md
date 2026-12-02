@@ -4,7 +4,7 @@
 
 A set of runnable AI examples that start **from zero** and go all the way to LLM applications (RAG and Agents). Every example comes with test data, commented code, and a README with the exact commands and the **real output** they produce.
 
-> **Language note:** this page is the English overview. The chapter and case READMEs, the learning roadmap and the glossary are written in Chinese. Code, comments and commands are in English.
+> **Language note:** every chapter and case README has an English version (`README_EN.md`, linked below). The learning roadmap and the glossary are in Chinese only. Code, comments and commands are in English; the programs' prompts and printed output are in Chinese, and each README explains the output in English.
 
 ```
 00 Start ─► 01 Machine Learning ─► 02 Deep Learning ─► 03 LLM Basics ─► 04 RAG ─► 05 Agents
@@ -37,10 +37,10 @@ Artificial Intelligence (AI)
 
 | Layer | What you do | Typical tools | In this project |
 |---|---|---|---|
-| Foundations | Write Python, work with numbers and tables | Python, NumPy, pandas | [00](00.%20Getting%20Started/README.md) |
-| Machine learning | Prepare data, choose a model, train, evaluate | scikit-learn, XGBoost | [01](01.%20Machine%20Learning/README.md) |
-| Deep learning | Design networks, train, tune | PyTorch | [02](02.%20Deep%20Learning/README.md) |
-| LLM applications | **No training.** Call an existing LLM through an API; write prompts, connect data and tools | OpenAI-compatible APIs, Ollama, vendor SDKs | [03](03.%20LLM%20Basics/README.md), [04](04.%20RAG/README.md), [05](05.%20Agents/README.md) |
+| Foundations | Write Python, work with numbers and tables | Python, NumPy, pandas | [00](00.%20Getting%20Started/README_EN.md) |
+| Machine learning | Prepare data, choose a model, train, evaluate | scikit-learn, XGBoost | [01](01.%20Machine%20Learning/README_EN.md) |
+| Deep learning | Design networks, train, tune | PyTorch | [02](02.%20Deep%20Learning/README_EN.md) |
+| LLM applications | **No training.** Call an existing LLM through an API; write prompts, connect data and tools | OpenAI-compatible APIs, Ollama, vendor SDKs | [03](03.%20LLM%20Basics/README_EN.md), [04](04.%20RAG/README_EN.md), [05](05.%20Agents/README_EN.md) |
 
 Today most developers meet AI at the third layer. But the ideas from the first two layers (train/test splits, overfitting, evaluation metrics, vectors and similarity) show up everywhere in the third, so this project starts from the beginning.
 
@@ -131,64 +131,64 @@ docker compose down -v
 
 | Chapter | What you learn |
 |---|---|
-| [00 – Getting Started](00.%20Getting%20Started/README.md) | Just enough Python, NumPy and pandas; what "learning from data" means |
-| [01 – Machine Learning](01.%20Machine%20Learning/README.md) | Regression, classification, imbalanced data, clustering; train/test splits and evaluation metrics |
-| [02 – Deep Learning](02.%20Deep%20Learning/README.md) | Gradient descent, neural networks, overfitting |
-| [03 – LLM Basics](03.%20LLM%20Basics/README.md) | Calling an LLM, tokens and context, prompt engineering, structured output |
-| [04 – RAG](04.%20RAG/README.md) | Embeddings, semantic search, question answering over documents, evaluating RAG |
-| [05 – Agents](05.%20Agents/README.md) | Tool calling, the agent loop with human confirmation, prompt injection |
+| [00 – Getting Started](00.%20Getting%20Started/README_EN.md) | Just enough Python, NumPy and pandas; what "learning from data" means |
+| [01 – Machine Learning](01.%20Machine%20Learning/README_EN.md) | Regression, classification, imbalanced data, clustering; train/test splits and evaluation metrics |
+| [02 – Deep Learning](02.%20Deep%20Learning/README_EN.md) | Gradient descent, neural networks, overfitting |
+| [03 – LLM Basics](03.%20LLM%20Basics/README_EN.md) | Calling an LLM, tokens and context, prompt engineering, structured output |
+| [04 – RAG](04.%20RAG/README_EN.md) | Embeddings, semantic search, question answering over documents, evaluating RAG |
+| [05 – Agents](05.%20Agents/README_EN.md) | Tool calling, the agent loop with human confirmation, prompt injection |
 
 **00 – Getting Started**
 
 | Case | What you learn |
 |---|---|
-| [01 – Python](00.%20Getting%20Started/01-python/README.md) | Just enough syntax, compared with Java |
-| [02 – NumPy](00.%20Getting%20Started/02-numpy/README.md) | Arrays, vectors, cosine similarity, matrix multiplication |
-| [03 – pandas](00.%20Getting%20Started/03-pandas/README.md) | Reading CSV, filtering, group-by; compared with SQL |
-| [04 – Rules vs learning](00.%20Getting%20Started/04-rules-vs-learning/README.md) | **Lesson one**: data, model, parameters, training, evaluation |
+| [01 – Python](00.%20Getting%20Started/01-python/README_EN.md) | Just enough syntax, compared with Java |
+| [02 – NumPy](00.%20Getting%20Started/02-numpy/README_EN.md) | Arrays, vectors, cosine similarity, matrix multiplication |
+| [03 – pandas](00.%20Getting%20Started/03-pandas/README_EN.md) | Reading CSV, filtering, group-by; compared with SQL |
+| [04 – Rules vs learning](00.%20Getting%20Started/04-rules-vs-learning/README_EN.md) | **Lesson one**: data, model, parameters, training, evaluation |
 
 **01 – Machine Learning**
 
 | Case | What you learn |
 |---|---|
-| [01 – Linear regression](01.%20Machine%20Learning/01-linear-regression/README.md) | Features and labels, train/test split, weights, MAE and R² |
-| [02 – Classification](01.%20Machine%20Learning/02-classification/README.md) | Logistic regression vs decision tree, confusion matrix, precision/recall |
-| [03 – Imbalanced data](01.%20Machine%20Learning/03-imbalanced-fraud/README.md) | The 99%-accuracy trap, `class_weight`, choosing a threshold |
-| [04 – Clustering](01.%20Machine%20Learning/04-clustering/README.md) | Unsupervised learning, feature scaling, choosing k |
+| [01 – Linear regression](01.%20Machine%20Learning/01-linear-regression/README_EN.md) | Features and labels, train/test split, weights, MAE and R² |
+| [02 – Classification](01.%20Machine%20Learning/02-classification/README_EN.md) | Logistic regression vs decision tree, confusion matrix, precision/recall |
+| [03 – Imbalanced data](01.%20Machine%20Learning/03-imbalanced-fraud/README_EN.md) | The 99%-accuracy trap, `class_weight`, choosing a threshold |
+| [04 – Clustering](01.%20Machine%20Learning/04-clustering/README_EN.md) | Unsupervised learning, feature scaling, choosing k |
 
 **02 – Deep Learning**
 
 | Case | What you learn |
 |---|---|
-| [01 – Gradient descent](02.%20Deep%20Learning/01-gradient-descent/README.md) | Loss, gradients, learning rate; by hand vs PyTorch; the 4-line training loop |
-| [02 – Neural network](02.%20Deep%20Learning/02-neural-network/README.md) | Multi-layer networks, ReLU, Adam, comparison with logistic regression |
-| [03 – Overfitting](02.%20Deep%20Learning/03-overfitting/README.md) | Train vs validation loss, dropout, weight decay, early stopping |
+| [01 – Gradient descent](02.%20Deep%20Learning/01-gradient-descent/README_EN.md) | Loss, gradients, learning rate; by hand vs PyTorch; the 4-line training loop |
+| [02 – Neural network](02.%20Deep%20Learning/02-neural-network/README_EN.md) | Multi-layer networks, ReLU, Adam, comparison with logistic regression |
+| [03 – Overfitting](02.%20Deep%20Learning/03-overfitting/README_EN.md) | Train vs validation loss, dropout, weight decay, early stopping |
 
 **03 – LLM Basics**
 
 | Case | What you learn |
 |---|---|
-| [01 – First chat](03.%20LLM%20Basics/01-first-chat/README.md) | Messages and roles, system prompt, temperature, streaming |
-| [02 – Tokens and context](03.%20LLM%20Basics/02-tokens-and-context/README.md) | What tokens are, why the model has no memory, the context window |
-| [03 – Prompt engineering](03.%20LLM%20Basics/03-prompt-engineering/README.md) | Vague vs clear vs few-shot prompts, measured on labelled data |
-| [04 – Structured output](03.%20LLM%20Basics/04-structured-output/README.md) | Extracting JSON from text, JSON Schema, Pydantic validation |
+| [01 – First chat](03.%20LLM%20Basics/01-first-chat/README_EN.md) | Messages and roles, system prompt, temperature, streaming |
+| [02 – Tokens and context](03.%20LLM%20Basics/02-tokens-and-context/README_EN.md) | What tokens are, why the model has no memory, the context window |
+| [03 – Prompt engineering](03.%20LLM%20Basics/03-prompt-engineering/README_EN.md) | Vague vs clear vs few-shot prompts, measured on labelled data |
+| [04 – Structured output](03.%20LLM%20Basics/04-structured-output/README_EN.md) | Extracting JSON from text, JSON Schema, Pydantic validation |
 
 **04 – RAG**
 
 | Case | What you learn |
 |---|---|
-| [01 – Embeddings](04.%20RAG/01-embeddings/README.md) | Text to vectors, cosine similarity, cross-language matching |
-| [02 – Semantic search](04.%20RAG/02-semantic-search/README.md) | Keyword search vs vector search |
-| [03 – RAG QA](04.%20RAG/03-rag-qa/README.md) | Chunk → index → retrieve → generate; citing sources; saying "I don't know" |
-| [04 – RAG evaluation](04.%20RAG/04-rag-evaluation/README.md) | Hit@k, end-to-end accuracy, comparing two chunking strategies |
+| [01 – Embeddings](04.%20RAG/01-embeddings/README_EN.md) | Text to vectors, cosine similarity, cross-language matching |
+| [02 – Semantic search](04.%20RAG/02-semantic-search/README_EN.md) | Keyword search vs vector search |
+| [03 – RAG QA](04.%20RAG/03-rag-qa/README_EN.md) | Chunk → index → retrieve → generate; citing sources; saying "I don't know" |
+| [04 – RAG evaluation](04.%20RAG/04-rag-evaluation/README_EN.md) | Hit@k, end-to-end accuracy, comparing two chunking strategies |
 
 **05 – Agents**
 
 | Case | What you learn |
 |---|---|
-| [01 – Tool calling](05.%20Agents/01-tool-calling/README.md) | The model doesn't run code; it asks your program to call a function |
-| [02 – Agent loop](05.%20Agents/02-agent-loop/README.md) | Multi-step calls, a step limit, human confirmation for risky actions |
-| [03 – Prompt injection](05.%20Agents/03-prompt-injection/README.md) | Instructions hidden in external data; the real defence lives in your code |
+| [01 – Tool calling](05.%20Agents/01-tool-calling/README_EN.md) | The model doesn't run code; it asks your program to call a function |
+| [02 – Agent loop](05.%20Agents/02-agent-loop/README_EN.md) | Multi-step calls, a step limit, human confirmation for risky actions |
+| [03 – Prompt injection](05.%20Agents/03-prompt-injection/README_EN.md) | Instructions hidden in external data; the real defence lives in your code |
 
 ## Folder structure
 
@@ -210,7 +210,7 @@ AI/
 └── 05. Agents/
 ```
 
-Each case folder contains `main.py` (the code), `data/` (test data, where needed) and its README.
+Each case folder contains `main.py` (the code), `data/` (test data, where needed) and its README in Chinese (`README.md`) and English (`README_EN.md`).
 
 ## How to run a case
 

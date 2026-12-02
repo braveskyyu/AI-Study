@@ -1,3 +1,5 @@
+<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+
 # 04-04 RAG Evaluation：用数据衡量 RAG
 
 [⬆ 返回首页](../../README.md) | [04. RAG](../README.md)

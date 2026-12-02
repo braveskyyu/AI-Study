@@ -1,3 +1,5 @@
+<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+
 # 00-03 pandas：用代码处理表格
 
 [⬆ 返回首页](../../README.md) | [00. Getting Started](../README.md)

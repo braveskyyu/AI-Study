@@ -1,3 +1,5 @@
+<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+
 # 00-04 Rules vs Learning：什么是“机器学习”
 
 [⬆ 返回首页](../../README.md) | [00. Getting Started](../README.md)

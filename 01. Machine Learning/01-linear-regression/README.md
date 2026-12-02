@@ -1,3 +1,5 @@
+<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+
 # 01-01 Linear Regression：预测一个数字
 
 [⬆ 返回首页](../../README.md) | [01. Machine Learning](../README.md)

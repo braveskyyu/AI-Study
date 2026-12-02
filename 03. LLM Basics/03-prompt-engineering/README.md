@@ -1,3 +1,5 @@
+<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+
 # 03-03 Prompt Engineering：用数据衡量提示词
 
 [⬆ 返回首页](../../README.md) | [03. LLM Basics](../README.md)

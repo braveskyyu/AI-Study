@@ -1,3 +1,5 @@
+<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+
 # 01-03 Imbalanced Data：99% 准确率的陷阱
 
 [⬆ 返回首页](../../README.md) | [01. Machine Learning](../README.md)

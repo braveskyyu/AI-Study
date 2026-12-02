@@ -1,3 +1,5 @@
+<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+
 # 01. Machine Learning（传统机器学习）
 
 [⬆ 返回首页](../README.md)

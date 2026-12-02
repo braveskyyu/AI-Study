@@ -1,3 +1,5 @@
+<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+
 # 00-01 Python：10 分钟够用的语法
 
 [⬆ 返回首页](../../README.md) | [00. Getting Started](../README.md)

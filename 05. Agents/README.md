@@ -1,3 +1,5 @@
+<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+
 # 05. Agents（工具调用与智能体）
 
 [⬆ 返回首页](../README.md)

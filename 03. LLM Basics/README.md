@@ -1,3 +1,5 @@
+<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+
 # 03. LLM Basics（大语言模型基础）
 
 [⬆ 返回首页](../README.md)

@@ -1,3 +1,5 @@
+<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+
 # 02-01 Gradient Descent：模型是怎么“学”的
 
 [⬆ 返回首页](../../README.md) | [02. Deep Learning](../README.md)

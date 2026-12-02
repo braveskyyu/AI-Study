@@ -1,3 +1,5 @@
+<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+
 # 04-02 Semantic Search：关键词搜索 vs 向量搜索
 
 [⬆ 返回首页](../../README.md) | [04. RAG](../README.md)

@@ -1,3 +1,5 @@
+<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+
 # 04. RAG（检索增强生成）
 
 [⬆ 返回首页](../README.md)

@@ -1,3 +1,5 @@
+<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+
 # 05-01 Tool Calling：让模型调用你的函数
 
 [⬆ 返回首页](../../README.md) | [05. Agents](../README.md)

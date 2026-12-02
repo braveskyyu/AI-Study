@@ -1,3 +1,5 @@
+<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+
 # 01-02 Classification：预测是 / 否
 
 [⬆ 返回首页](../../README.md) | [01. Machine Learning](../README.md)

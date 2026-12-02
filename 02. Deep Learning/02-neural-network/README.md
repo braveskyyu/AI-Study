@@ -1,3 +1,5 @@
+<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+
 # 02-02 Neural Network：搭一个小神经网络
 
 [⬆ 返回首页](../../README.md) | [02. Deep Learning](../README.md)

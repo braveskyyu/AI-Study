@@ -1,3 +1,5 @@
+<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+
 # 04-01 Embeddings：把文字变成向量
 
 [⬆ 返回首页](../../README.md) | [04. RAG](../README.md)

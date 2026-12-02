@@ -204,7 +204,7 @@ AI/
 └── 05. Agents/
 ```
 
-每个 case 文件夹里有 `main.py`（代码）、`data/`（测试数据，如果需要）和它的 README。
+每个 case 文件夹里有 `main.py`（代码）、`data/`（测试数据，如果需要）和它的中文 README（`README.md`）、英文 README（`README_EN.md`）。
 
 ## 每个示例的运行方式
 

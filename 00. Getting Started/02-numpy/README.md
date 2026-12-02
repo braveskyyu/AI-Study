@@ -1,3 +1,5 @@
+<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+
 # 00-02 NumPy：数组、向量和矩阵
 
 [⬆ 返回首页](../../README.md) | [00. Getting Started](../README.md)

@@ -1,3 +1,5 @@
+<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+
 # 03-04 Structured Output：让模型输出程序能用的 JSON
 
 [⬆ 返回首页](../../README.md) | [03. LLM Basics](../README.md)

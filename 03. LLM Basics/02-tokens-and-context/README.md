@@ -1,3 +1,5 @@
+<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+
 # 03-02 Tokens and Context：token、上下文和“记忆”
 
 [⬆ 返回首页](../../README.md) | [03. LLM Basics](../README.md)

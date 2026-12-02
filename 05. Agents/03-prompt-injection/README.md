@@ -1,3 +1,5 @@
+<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+
 # 05-03 Prompt Injection：外部数据里藏着指令
 
 [⬆ 返回首页](../../README.md) | [05. Agents](../README.md)

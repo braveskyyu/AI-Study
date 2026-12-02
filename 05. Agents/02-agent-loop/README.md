@@ -1,3 +1,5 @@
+<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+
 # 05-02 Agent Loop：多步任务、步数上限和人工确认
 
 [⬆ 返回首页](../../README.md) | [05. Agents](../README.md)
