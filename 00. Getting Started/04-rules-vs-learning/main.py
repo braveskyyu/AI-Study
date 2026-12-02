@@ -3,7 +3,7 @@
 Task: decide whether an email is spam, using one number: how many times "free / 免费 / 中奖" appears.
 Traditional programming: a human picks the rule.  Machine learning: the program picks the rule from examples.
 
-Run:  docker compose exec lab python "00. Python Basics/04-rules-vs-learning/main.py"
+Run:  docker compose exec lab python "00. Getting Started/04-rules-vs-learning/main.py"
 """
 
 # Labelled examples: (number of suspicious words, is it spam?)

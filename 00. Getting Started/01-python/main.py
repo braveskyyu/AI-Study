@@ -1,6 +1,6 @@
 """00-01 Python in 10 minutes: just the parts the later cases use.
 
-Run:  docker compose exec lab python "00. Python Basics/01-python/main.py"
+Run:  docker compose exec lab python "00. Getting Started/01-python/main.py"
 """
 
 # ---- 1. Variables: no type declarations, no semicolons; indentation (4 spaces) replaces { }

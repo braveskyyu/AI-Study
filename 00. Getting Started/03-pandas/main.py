@@ -1,6 +1,6 @@
 """00-03 pandas: tables in Python (think: SQL / Excel in code). Look at data BEFORE training anything.
 
-Run:  docker compose exec lab python "00. Python Basics/03-pandas/main.py"
+Run:  docker compose exec lab python "00. Getting Started/03-pandas/main.py"
 """
 from pathlib import Path
 

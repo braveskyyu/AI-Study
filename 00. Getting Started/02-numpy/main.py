@@ -1,6 +1,6 @@
 """00-02 NumPy: arrays, vectors and matrices. Every AI library is built on this idea.
 
-Run:  docker compose exec lab python "00. Python Basics/02-numpy/main.py"
+Run:  docker compose exec lab python "00. Getting Started/02-numpy/main.py"
 """
 import numpy as np
 
