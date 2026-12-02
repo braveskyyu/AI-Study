@@ -1,37 +1,39 @@
-<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+<p align="right"><a href="README_CN.md">中文</a> | <b>English</b></p>
 
-# 02. Deep Learning（深度学习）
+# 02. Deep Learning
 
-[⬆ 返回首页](../README.md)
+[⬆ Home](../README.md)
 
-深度学习 = 用**神经网络**做机器学习。神经网络就是很多层“线性变换 + 非线性函数”叠在一起，靠**梯度下降**一点点调整参数。大语言模型（第 3 章开始用的那些）本质上也是这样一个网络，只是参数从几百个变成了几十亿个。
+Deep learning = machine learning with **neural networks**. A neural network is many layers of "linear transformation + non-linear function" stacked together, with its parameters adjusted bit by bit by **gradient descent**. A large language model (the ones used from chapter 3 on) is essentially such a network, just with billions of parameters instead of a few hundred.
 
-这一章用 PyTorch 把这件事拆开看：先手写最小的训练循环，再搭一个小网络，最后看它最常见的毛病——过拟合。
+This chapter takes it apart with PyTorch: first a hand-written minimal training loop, then a small network, and finally its most common problem: overfitting.
 
 ```
-数据 ─► 模型（一堆参数）─► 预测 ─► loss（错了多少）─► 反向传播算梯度 ─► 更新参数 ─► 重复
+data ─► model (a bunch of parameters) ─► prediction ─► loss (how wrong) ─► backprop computes gradients ─► update parameters ─► repeat
 ```
 
-## 3 个 case
+> The programs print their output in Chinese. The READMEs show that real output and explain what it means.
 
-| # | 文件夹 | 学什么 |
+## 3 cases
+
+| # | Folder | What you learn |
 |---|---|---|
-| 1 | [01-gradient-descent](01-gradient-descent/README.md) | 模型到底怎么“学”：loss、梯度、学习率；手写 vs PyTorch 自动求导；训练循环的 4 行骨架 |
-| 2 | [02-neural-network](02-neural-network/README.md) | 用 `nn.Sequential` 搭多层网络；ReLU；BCE loss；Adam；epoch；和逻辑回归对比 |
-| 3 | [03-overfitting](03-overfitting/README.md) | 过拟合长什么样（train loss ↓、val loss ↑）；Dropout、weight decay、early stopping |
+| 1 | [01-gradient-descent](01-gradient-descent/README.md) | How a model "learns": loss, gradient, learning rate; by hand vs PyTorch autograd; the 4-line skeleton of every training loop |
+| 2 | [02-neural-network](02-neural-network/README.md) | Building a multi-layer network with `nn.Sequential`; ReLU; BCE loss; Adam; epochs; comparison with logistic regression |
+| 3 | [03-overfitting](03-overfitting/README.md) | What overfitting looks like (train loss ↓, val loss ↑); dropout, weight decay, early stopping |
 
-## 什么时候用深度学习
+## When to use deep learning
 
-| 数据 | 更常用 |
+| Data | More common choice |
 |---|---|
-| 表格数据（本章的贷款数据） | 传统机器学习（梯度提升树 XGBoost / LightGBM 往往最好），深度学习优势不大 |
-| 图片、语音、文本 | 深度学习，几乎没有对手 |
-| 需要“生成”内容（写文字、画图） | 深度学习（Transformer、扩散模型） |
+| Tabular data (like this chapter's loan data) | Classic machine learning (gradient-boosted trees such as XGBoost / LightGBM often win); deep learning has little advantage |
+| Images, audio, text | Deep learning, practically unrivalled |
+| "Generating" content (writing text, drawing images) | Deep learning (Transformers, diffusion models) |
 
-本章用表格数据，是为了让网络足够小、在 CPU 上几秒钟跑完，把注意力放在“训练是怎么回事”上。
+This chapter uses tabular data so the networks stay small and train in seconds on a CPU, keeping the focus on "what training actually is".
 
-## 开始之前
+## Before you start
 
-环境需要已经启动，见首页的[安装](../README.md#安装)。这一章只用到 `lab` 容器（PyTorch CPU 版），数据复用[第 1 章](../01.%20Machine%20Learning/README.md)的 CSV。
+The environment must be running; see [Setup](../README.md#setup) on the home page. This chapter only uses the `lab` container (PyTorch, CPU version) and reuses the CSV files from [chapter 1](../01.%20Machine%20Learning/README.md).
 
-想继续深入：[PyTorch 官方 60 分钟入门](https://pytorch.org/tutorials/beginner/deep_learning_60min_blitz.html)、[3Blue1Brown 神经网络系列视频](https://www.3blue1brown.com/topics/neural-networks)（强烈推荐，把反向传播讲得最直观）。
+To go further: the [official PyTorch 60-minute blitz](https://pytorch.org/tutorials/beginner/deep_learning_60min_blitz.html) and the [3Blue1Brown neural network series](https://www.3blue1brown.com/topics/neural-networks) (highly recommended; the most intuitive explanation of backpropagation).

@@ -1,66 +1,68 @@
-<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+<p align="right"><a href="README_CN.md">中文</a> | <b>English</b></p>
 
-# 05-01 Tool Calling：让模型调用你的函数
+# 05-01 Tool Calling: letting the model call your functions
 
-[⬆ 返回首页](../../README.md) | [05. Agents](../README.md)
+[⬆ Home](../../README.md) | [05. Agents](../README.md)
 
-**场景**：用户问“我的账户还有多少钱”。模型不可能知道答案，但你的系统里有一个查余额的函数。怎么让模型在需要的时候“用”这个函数？
+**Scenario**: a user asks "how much money is left in my account?". The model can't possibly know, but your system has a balance-lookup function. How do you let the model "use" that function when it needs to?
 
 ```
-① 用户问题 + 工具说明 ─► LLM ─► "请调用 get_account_balance(account_suffix='8848')"
-② 你的程序执行函数 ─► {"balance": 12530.75, ...}
-③ 把结果作为 role=tool 的消息发回 ─► LLM ─► "您的余额是 12530.75 新币"
+① user question + tool descriptions ─► LLM ─► "please call get_account_balance(account_suffix='8848')"
+② your program runs the function ─► {"balance": 12530.75, ...}
+③ send the result back as a role=tool message ─► LLM ─► "Your balance is 12,530.75 SGD"
 ```
 
-## 文件说明
+## Files
 
-| 文件 | 作用 |
+| File | Purpose |
 |---|---|
-| [main.py](main.py) | 一个工具、3 个问题，完整的“调用 → 执行 → 回传”过程 |
+| [main.py](main.py) | One tool, 3 questions, the full "call → run → send back" cycle |
 
-## 关键代码
+## Key code
 
-**1. 用 JSON Schema 描述工具**：名字、用途、参数。模型就是根据这些文字决定什么时候调用、传什么参数，所以**描述要写清楚**。
+**1. Describe the tool with JSON Schema**: name, purpose, parameters. The model decides when to call it and what to pass based purely on this text, so **write the descriptions clearly**.
 
 ```python
 TOOLS = [{
     "type": "function",
     "function": {
         "name": "get_account_balance",
-        "description": "查询客户账户的当前余额",
+        "description": "Look up the current balance of a customer's account",
         "parameters": {
             "type": "object",
-            "properties": {"account_suffix": {"type": "string", "description": "账户尾号，4 位数字"}},
+            "properties": {"account_suffix": {"type": "string", "description": "last 4 digits of the account"}},
             "required": ["account_suffix"],
         },
     },
 }]
 ```
 
-**2. 模型返回的是“调用请求”，不是结果**：
+(The real descriptions in `main.py` are in Chinese.)
+
+**2. The model returns a "call request", not a result**:
 
 ```python
 msg = client.chat.completions.create(model=..., messages=messages, tools=TOOLS).choices[0].message
 msg.tool_calls[0].function.name        # "get_account_balance"
-msg.tool_calls[0].function.arguments   # '{"account_suffix": "8848"}'  ← JSON 字符串
+msg.tool_calls[0].function.arguments   # '{"account_suffix": "8848"}'  ← a JSON string
 ```
 
-**3. 你的程序执行，并把结果发回去**：
+**3. Your program runs it and sends the result back**:
 
 ```python
 result = get_account_balance(**json.loads(call.function.arguments))
-messages.append(msg)                                                    # 模型的调用请求
-messages.append({"role": "tool", "tool_call_id": call.id, "content": json.dumps(result)})  # 执行结果
-final = client.chat.completions.create(model=..., messages=messages)  # 模型据此写最终回答
+messages.append(msg)                                                    # the model's call request
+messages.append({"role": "tool", "tool_call_id": call.id, "content": json.dumps(result)})  # the result
+final = client.chat.completions.create(model=..., messages=messages)  # the model writes the final answer from it
 ```
 
-## 运行步骤
+## How to run
 
 ```powershell
 docker compose exec lab python "05. Agents/01-tool-calling/main.py"
 ```
 
-## 运行结果
+## Output
 
 ```
 👤 帮我查一下尾号 8848 的账户还有多少钱
@@ -76,14 +78,16 @@ docker compose exec lab python "05. Agents/01-tool-calling/main.py"
 🤖 定期存款是一种银行储蓄产品，……
 ```
 
-## 怎么读
+(1: "How much is left in the account ending 8848?" → tool called → "The account ending 8848 belongs to Mr Chen; the balance is 12,530.75 SGD". 2: "Balance of the account ending 9999?" → tool returns "no account ending 9999" → "Sorry, I couldn't find that account". 3: "What is a fixed deposit?" → no tool called, the model answers directly.)
 
-- **第 1 题**：模型从“尾号 8848”里正确提取出参数 `"8848"`，并用工具返回的真实数据回答。
-- **第 2 题**：工具返回了错误信息，模型据此如实告诉用户。**工具出错时返回清楚的错误信息**，比抛异常让程序崩掉好得多，模型能据此调整说法或重试。
-- **第 3 题**：问题和账户无关，模型自己决定不调用工具，直接回答。“要不要调用、调用哪个”是模型根据工具描述做的判断。
-- **模型从头到尾没有执行任何代码**，也碰不到你的数据库。执行权完全在你的程序手里。这一点是 Agent 安全的基础：你可以在执行前检查参数、校验权限、要求确认（见 [case 02](../02-agent-loop/README.md)）。
+## How to read it
 
-## 想一想
+- **Question 1**: the model correctly extracts the argument `"8848"` from "ending 8848" and answers with the tool's real data.
+- **Question 2**: the tool returned an error and the model told the user truthfully. **Return clear error messages from tools**: far better than throwing an exception that crashes the program, and the model can adjust its wording or retry.
+- **Question 3**: the question has nothing to do with accounts, so the model decides on its own not to call a tool and answers directly. "Whether to call, and which tool" is a judgement the model makes from the tool descriptions.
+- **The model never runs any code** and can't touch your database. The power to execute stays entirely with your program. This is the foundation of agent safety: you can check arguments, verify permissions and require confirmation before executing (see [case 02](../02-agent-loop/README.md)).
 
-- 再加一个工具 `get_recent_transactions(account_suffix, n)`，问“我最近 3 笔交易是什么”，模型会选对工具吗？
-- 把 `description` 改成很模糊的“工具 1”，模型还会在第 1 题调用它吗？
+## Try it
+
+- Add a tool `get_recent_transactions(account_suffix, n)` and ask "what were my last 3 transactions?". Does the model pick the right tool?
+- Change the `description` to something vague like "tool 1". Does the model still call it for question 1?

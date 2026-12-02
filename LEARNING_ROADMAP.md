@@ -3,7 +3,7 @@
 > **适合谁**：会一点编程（Java、Python、SQL 任何一种都行），但**完全没有接触过 AI**。
 > **需要多久**：12 周，每周 5~8 小时。
 > **学完能做到**：说清楚 AI、机器学习、深度学习、大模型之间的关系；看懂常见的 AI 名词和文章；自己动手做出大模型问答系统（RAG）和简单的 Agent，并知道它们在哪里会出错。
-> **配套代码**：本文件夹的 [README](README.md)，每个阶段都有对应的可运行 case。名词看不懂时查 **[AI 术语表](AI_术语表.md)**。
+> **配套代码**：本文件夹的 [README](README_CN.md)，每个阶段都有对应的可运行 case。名词看不懂时查 **[AI 术语表](GLOSSARY.md)**。
 
 ---
 
@@ -48,8 +48,8 @@
 - [Andrej Karpathy：Intro to Large Language Models](https://www.youtube.com/watch?v=zjkBMFhNj_g)（1 小时，英文，可开自动翻译字幕）。看不完全懂没关系，先留个整体印象，阶段 3 再看一遍
 
 **做什么**
-- 按[首页](README.md#安装)装好环境
-- [00. Getting Started](00.%20Getting%20Started/README.md) 的 4 个 case，重点是 [00-04 人写规则 vs 从数据中学](00.%20Getting%20Started/04-rules-vs-learning/README.md)
+- 按[首页](README_CN.md#安装)装好环境
+- [00. Getting Started](00.%20Getting%20Started/README_CN.md) 的 4 个 case，重点是 [00-04 人写规则 vs 从数据中学](00.%20Getting%20Started/04-rules-vs-learning/README_CN.md)
 - 练习：改 [00-04](00.%20Getting%20Started/04-rules-vs-learning/main.py) 的数据，看学到的阈值怎么变
 
 **自测**
@@ -63,10 +63,10 @@
 
 **看什么**
 - [吴恩达 Machine Learning Specialization](https://www.coursera.org/specializations/machine-learning-introduction) 第 1 门课（可免费旁听），或 [李宏毅 机器学习 2023](https://speech.ee.ntu.edu.tw/~hylee/ml/2023-spring.php) 前几讲（中文）
-- 遇到不懂的名词，查 [AI 术语表](AI_术语表.md)
+- 遇到不懂的名词，查 [AI 术语表](GLOSSARY.md)
 
 **做什么**
-- [01. Machine Learning](01.%20Machine%20Learning/README.md) 的 4 个 case：回归、分类、不平衡数据、聚类
+- [01. Machine Learning](01.%20Machine%20Learning/README_CN.md) 的 4 个 case：回归、分类、不平衡数据、聚类
 - 练习：在 [Kaggle](https://www.kaggle.com/) 注册，做入门比赛 *Titanic*：预测乘客能否生还。网上有大量中文教程，用的就是本阶段学到的 pandas + scikit-learn
 
 **自测**
@@ -84,7 +84,7 @@
 - 想动手多练：[动手学深度学习（中文）](https://zh.d2l.ai/) 第 2、3 章
 
 **做什么**
-- [02. Deep Learning](02.%20Deep%20Learning/README.md) 的 3 个 case：梯度下降、神经网络、过拟合
+- [02. Deep Learning](02.%20Deep%20Learning/README_CN.md) 的 3 个 case：梯度下降、神经网络、过拟合
 - 练习：跟着 [PyTorch 60 分钟入门](https://pytorch.org/tutorials/beginner/deep_learning_60min_blitz.html)训练一个图片分类器（CPU 上几分钟就能跑完）
 
 **自测**
@@ -102,7 +102,7 @@
 - [3Blue1Brown：Transformer 和注意力机制](https://www.3blue1brown.com/topics/neural-networks) 第 5、6 集，或 [图解 Transformer](https://jalammar.github.io/illustrated-transformer/)：能大致说出“注意力在做什么”即可
 
 **做什么**
-- [03. LLM Basics](03.%20LLM%20Basics/README.md) 的 4 个 case
+- [03. LLM Basics](03.%20LLM%20Basics/README_CN.md) 的 4 个 case
 - 练习：写一个命令行聊天程序，支持多轮对话、输入 `/reset` 清空历史
 - 练习：选一个你自己的分类任务（比如把工作邮件分成“需要回复 / 仅供参考 / 广告”），标注 20 条，迭代提示词直到准确率 90% 以上
 
@@ -121,9 +121,9 @@
 - [DeepLearning.AI](https://www.deeplearning.ai/courses) 上任意一门 RAG 主题的免费短课程（每门 1~2 小时）
 
 **做什么**
-- [04. RAG](04.%20RAG/README.md) 的 4 个 case
+- [04. RAG](04.%20RAG/README_CN.md) 的 4 个 case
 - 练习：把你自己的笔记、某个开源项目的文档放进 [04-03 的 docs 文件夹](04.%20RAG/03-rag-qa/data/docs/)，做成一个问答助手
-- 练习：给它写 20 道评测题，试试不同的切分方式、`k` 值，看 [04-04](04.%20RAG/04-rag-evaluation/README.md) 的指标怎么变
+- 练习：给它写 20 道评测题，试试不同的切分方式、`k` 值，看 [04-04](04.%20RAG/04-rag-evaluation/README_CN.md) 的指标怎么变
 
 **自测**
 - [ ] embedding 是什么？为什么“意思相近的句子”向量也相近？
@@ -141,7 +141,7 @@
 - [MCP 官方文档](https://modelcontextprotocol.io/) 的入门部分
 
 **做什么**
-- [05. Agents](05.%20Agents/README.md) 的 3 个 case
+- [05. Agents](05.%20Agents/README_CN.md) 的 3 个 case
 - 练习：做一个“个人助手” Agent，给它 3 个工具：读本地文件、算数、查当前时间，让它完成“读 notes.txt，统计里面提到了几个日期，告诉我离今天最近的是哪个”这样的多步任务
 
 **自测**
@@ -153,7 +153,7 @@
 ### 阶段 6：综合项目 + 选方向（第 12 周）
 
 **做什么**
-- 把本项目第 3~5 章的模型换成一个强的云端模型（见[首页](README.md#换成云端模型可选)），重跑一遍，对比小模型和大模型的差距。这能帮你建立“什么问题靠换模型能解决、什么问题不能”的判断
+- 把本项目第 3~5 章的模型换成一个强的云端模型（见[首页](README_CN.md#换成云端模型可选)），重跑一遍，对比小模型和大模型的差距。这能帮你建立“什么问题靠换模型能解决、什么问题不能”的判断
 - 做一个完整的小项目，例如：**个人知识库助手** = RAG（问你的笔记）+ 工具（新增笔记、按日期搜索）+ 评测集 + 一个简单的界面（[Gradio](https://www.gradio.app/) 或 [Streamlit](https://streamlit.io/) 几十行就能做出网页）
 
 **然后选一个方向继续**（见下一节）。

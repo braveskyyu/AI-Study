@@ -1,59 +1,59 @@
-<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+<p align="right"><a href="README_CN.md">中文</a> | <b>English</b></p>
 
-# 04-04 RAG Evaluation：用数据衡量 RAG
+# 04-04 RAG Evaluation: measuring RAG with data
 
-[⬆ 返回首页](../../README.md) | [04. RAG](../README.md)
+[⬆ Home](../../README.md) | [04. RAG](../README.md)
 
-**场景**：[case 03](../03-rag-qa/README.md) 里试了 5 个问题，有对有错。改一下切分方式、换个模型、改提示词之后，到底变好了还是变坏了？凭几个问题的印象没法判断，需要一份**评测集**。
+**Scenario**: [case 03](../03-rag-qa/README.md) tried 5 questions, some right and some wrong. After changing the chunking, the model or the prompt, did things get better or worse? Impressions from a few questions can't tell you; you need an **eval set**.
 
 ```
-eval.jsonl（16 个问题，标注了：正确出处 + 答案里必须出现的关键词）
-   ├─► 只测检索：正确出处在不在检索结果里？（Hit@1、Hit@3）   × 2 种切分方式
-   └─► 端到端：最终答案里有没有那个关键数字？
+eval.jsonl (16 questions, each labelled with: the correct source + a keyword the answer must contain)
+   ├─► retrieval only: is the correct source among the retrieved chunks? (Hit@1, Hit@3)   × 2 chunking strategies
+   └─► end to end: does the final answer contain that key number?
 ```
 
-## 文件说明
+## Files
 
-| 文件 | 作用 |
+| File | Purpose |
 |---|---|
-| [main.py](main.py) | 评测检索和答案。复用 [../03-rag-qa/rag.py](../03-rag-qa/rag.py) |
-| [data/eval.jsonl](data/eval.jsonl) | 16 道题，每道都有 `question`、`source`（正确的段落）、`must_contain`（答案必须包含的内容） |
+| [main.py](main.py) | Evaluates retrieval and answers. Reuses [../03-rag-qa/rag.py](../03-rag-qa/rag.py) |
+| [data/eval.jsonl](data/eval.jsonl) | 16 questions, each with `question`, `source` (the correct chunk) and `must_contain` (what the answer must include) |
 
-评测集的一行：
+One line of the eval set:
 
 ```json
-{"question": "定期存款提前取出要付多少手续费？", "source": "定期存款#提前支取", "must_contain": "30"}
+{"question": "定期存款提前取出要付多少手续费？", "source": "fixed-deposit#提前支取", "must_contain": "30"}
 ```
 
-注意问题的写法：故意**不照抄**文档原文（文档写“提前支取”，问题写“提前取出”），更接近真实用户。
+("What fee do I pay to take money out of a fixed deposit early?") Note how the questions are written: they deliberately **don't copy** the document wording (the document says "提前支取", the question says "提前取出"), which is closer to real users.
 
-## 关键代码
+## Key code
 
 ```python
-# 检索评测：不调用 LLM，快、便宜、结果确定
+# Retrieval eval: no LLM call, so it is fast, cheap and deterministic
 hits = index.search(e["question"], k=3)
 got = [h["source"] for h in hits]
-hit1 += got[0] == want        # 第 1 名就是正确段落
-hit3 += want in got           # 正确段落在前 3 名里
+hit1 += got[0] == want        # the correct chunk is ranked first
+hit3 += want in got           # the correct chunk is in the top 3
 
-# 端到端评测：最简单的自动判分，检查关键词
+# End-to-end eval: the simplest automatic grading, check for the keyword
 ok = e["must_contain"] in reply
 ```
 
-| 指标 | 衡量什么 |
+| Metric | What it measures |
 |---|---|
-| Hit@k（命中率） | 正确资料有没有被检索到前 k 名。**检索没找到，模型再聪明也答不对** |
-| 端到端正确率 | 最终答案对不对。这里用“是否包含关键词”判断，简单但粗糙；更复杂的做法是用另一个 LLM 当评委（LLM-as-a-judge）或人工抽查 |
+| Hit@k (hit rate) | Whether the right material made it into the top k. **If retrieval misses, no model can answer correctly** |
+| End-to-end accuracy | Whether the final answer is right. Judged here by "contains the keyword": simple but crude. More sophisticated options are using another LLM as the judge (LLM-as-a-judge) or human spot checks |
 
-## 运行步骤
+## How to run
 
 ```powershell
 docker compose exec lab python "04. RAG/04-rag-evaluation/main.py"
 ```
 
-CPU 上大约需要 10~15 分钟（16 个问题都要调用模型生成答案）。
+About 10–15 minutes on a CPU (all 16 questions call the model to generate an answer).
 
-## 运行结果
+## Output
 
 ```
 评测集：16 个问题，每个都标注了正确出处和答案里必须出现的关键数字/词
@@ -64,34 +64,39 @@ CPU 上大约需要 10~15 分钟（16 个问题都要调用模型生成答案）
   检索 Hit@1 = 16/16   Hit@3 = 16/16
 
 == 端到端：section 切分 + 生成答案 ==
-  ✅ 24 个月定期的年利率是多少？        期望含「2.45」 -> 24 个月定期存款的年利率是 2.45%。[来源] 示例银行 定期存款产品说明……
+  ✅ 24 个月定期的年利率是多少？        期望含「2.45」 -> 24 个月定期存款的年利率是 2.45%。[来源:fixed-deposit#存期和利率]
   ✅ 定存起存金额是多少？             期望含「5,000」 -> 起存金额为 5,000 新币。
-  ✅ 定期存款提前取出要付多少手续费？       期望含「30」 -> 提前支取定期存款需要支付30新币的手续费。……
+  ✅ 定期存款提前取出要付多少手续费？       期望含「30」 -> 提前支取定期存款需要支付30新币的手续费。[来源: fixed-deposit#提前支取]
   ...
-  ✅ 个人贷款手续费怎么收？            期望含「1%」 -> 手续费为贷款金额的1%，从放款金额中扣除。
+  ❌ 信用卡逾期还款罚多少？            期望含「100」 -> 示例银行的白金信用卡逾期还款将收取滞纳金和利息。具体为：最低还款额3%或50新币取较高者；未还部分按
+  ...
+  ✅ 个人贷款手续费怎么收？            期望含「1%」 -> 示例银行个人分期贷款的手续费是根据贷款金额的1%来收取的。从放款金额中扣除。
   ✅ 提前还清贷款要提前多少天通知？        期望含「30」 -> 提前还款需要提前 30 天书面通知。[来源：个人分期贷款 - 提前还款]
 
-答案正确率 16/16
+答案正确率 15/16
 ```
 
-## 怎么读
+(切分方式 = chunking strategy; 检索 = retrieval; 端到端 = end to end; 期望含 = expected to contain; 答案正确率 = answer accuracy.)
 
-- **section 切分更好**：17 段里每次都把正确的那一段排在第 1。而 document 切分只需要在 4 份文档里选对 1 份（比选对 1 段容易得多），却还错了 1 次：整份文档内容太杂，向量被“平均”掉了，不够贴近具体问题。段落太长还有另一个代价：塞进提示词的无关内容多，费 token，也容易干扰模型。
-- **16/16 全对，但 [case 03](../03-rag-qa/README.md) 里同一个模型错了好几道。** 这说明：这份评测集的题都是“在一段资料里找一个数字”，太简单了。case 03 里出错的是需要推理（“4 点汇款什么时候到”）和理解否定句（“不支持部分提前还款”）的题。**评测集要覆盖难的、真实的问题**，否则分数好看但没有意义。
-- 关键词判分也有漏洞：比如“信用卡逾期还款罚多少”，答案里任何地方出现“100”就算对。真实项目里要结合人工抽查。
+## How to read it
 
-## 一个评测集应该包括
+- **Section chunking is better**: across 17 chunks it ranks the right one first every time. Document chunking only has to pick the right 1 of 4 documents (much easier than picking 1 of 17 chunks), yet it still got 1 wrong: a whole document covers too many topics, so its vector is "averaged out" and doesn't match specific questions well. Long chunks have another cost: more irrelevant text in the prompt, which costs tokens and can distract the model.
+- **One question failed: "how much is the late-payment penalty?"** The retrieved section says it clearly ("a SGD 100 late fee"), but the model answered with the minimum-payment rule from the sentence before it. Interesting detail: an earlier run of this same eval scored 16/16. The only thing that changed since then is the document **file names** (Chinese names → `fixed-deposit.md` etc.), which changes the source labels inside the prompt. That small change in the prompt was enough to flip one answer. Lesson: **with a small model the result is fragile, so re-run the eval after every change**, even ones that look unrelated.
+- **15/16, yet the same model got several wrong in [case 03](../03-rag-qa/README.md).** That means this eval set is too easy: almost every question is "find one number in one passage". The questions that failed in case 03 needed reasoning ("when does a 4 pm transfer arrive?") and understanding negation ("partial prepayment is not supported"). **An eval set must cover hard, realistic questions**; otherwise the score looks good but means nothing.
+- Keyword grading has holes too: for "how much is the late-payment penalty?", the answer counts as correct if "100" appears anywhere. Real projects combine it with human spot checks.
 
-| 类型 | 例子 |
+## What an eval set should include
+
+| Type | Example |
 |---|---|
-| 直接查找 | 本评测集的 16 题 |
-| 需要推理 / 计算 | “下午 4 点汇款到马来西亚，什么时候到？” |
-| 否定和限制条件 | “可以部分提前还款吗？”（不可以） |
-| 资料里没有的 | “有没有黄金投资账户？”（应该拒答） |
-| 多个段落合起来才能回答 | “提前还清贷款总共要付哪些费用？” |
-| 用户真实的说法 | 口语、错别字、中英混杂 |
+| Direct lookup | The 16 questions here |
+| Needs reasoning / calculation | "Remit to Malaysia at 4 pm, when does it arrive?" |
+| Negation and constraints | "Can I partly prepay?" (no) |
+| Not in the material | "Is there a gold investment account?" (should refuse) |
+| Needs several passages combined | "What fees in total do I pay to repay a loan early?" |
+| How real users actually ask | Casual language, typos, mixed Chinese and English |
 
-## 想一想
+## Try it
 
-- 把 case 03 的 5 个问题加进 `eval.jsonl`（第 5 题的 `must_contain` 可以写“没有”），再跑一次，正确率是多少？
-- 换成云端大模型（见[首页](../../README.md#换成云端模型可选)），加了难题之后的正确率会变成多少？
+- Add the 5 questions from case 03 to `eval.jsonl` (for question 5, `must_contain` can be "没有", "not available") and run again. What is the accuracy?
+- Switch to a cloud model (see [Using a cloud model](../../README.md#using-a-cloud-model-optional)). What is the accuracy with the hard questions included?

@@ -1,62 +1,64 @@
-<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+<p align="right"><a href="README_CN.md">中文</a> | <b>English</b></p>
 
-# 03-03 Prompt Engineering：用数据衡量提示词
+# 03-03 Prompt Engineering: measuring prompts with data
 
-[⬆ 返回首页](../../README.md) | [03. LLM Basics](../README.md)
+[⬆ Home](../../README.md) | [03. LLM Basics](../README.md)
 
-**场景**：把客户发来的消息自动分到 5 个类别（卡片挂失、转账问题、贷款咨询、投诉、其他）。同一个模型、同样 12 条消息，只换提示词，看准确率差多少。
+**Scenario**: automatically sort customer messages into 5 categories (卡片挂失 lost card, 转账问题 transfer issue, 贷款咨询 loan enquiry, 投诉 complaint, 其他 other). Same model, same 12 messages, only the prompt changes. How much does accuracy differ?
 
 ```
-messages.jsonl（12 条，已标注正确类别）─► 3 种提示词 ─► 模型输出 ─► 和标注对比 ─► 准确率
+messages.jsonl (12 messages, correct category labelled) ─► 3 prompts ─► model output ─► compare with labels ─► accuracy
 ```
 
-## 文件说明
+## Files
 
-| 文件 | 作用 |
+| File | Purpose |
 |---|---|
-| [main.py](main.py) | 3 种提示词的写法和评测 |
-| [data/messages.jsonl](data/messages.jsonl) | 12 条客户消息 + 正确类别（人工标注） |
+| [main.py](main.py) | The 3 prompts and the evaluation |
+| [data/messages.jsonl](data/messages.jsonl) | 12 customer messages + correct category (labelled by hand) |
 
-## 3 种提示词
+## The 3 prompts
 
-**A 模糊的提示**：大多数人的第一反应。
+(The real prompts are in Chinese; English translations below.)
+
+**A, vague prompt**: what most people write first.
 
 ```
-这条客户消息是什么类型？
+What type is this customer message?
 
 {text}
 ```
 
-**B 清晰的提示**：说清楚身份、可选的类别、每类的含义、输出格式。
+**B, clear prompt**: states the identity, the allowed categories, what each one means, and the output format.
 
 ```
-你是银行客服工单分类器。把客户消息归入下面 5 类中的一类：
-- 卡片挂失：卡丢了、被偷、要冻结或补卡
-- 转账问题：转账、汇款没到账、失败、到账时间
-- 贷款咨询：任何贷款的利率、额度、还款、材料
-- 投诉：客户表达不满、明确说要投诉
-- 其他：以上都不是
-只输出类别名称，不要输出任何其他文字。
+You are a bank customer-service ticket classifier. Put the customer message into one of these 5 categories:
+- Lost card: card lost or stolen, wants it frozen or replaced
+- Transfer issue: transfers or remittances not arrived, failed, arrival time
+- Loan enquiry: rates, limits, repayment, documents for any loan
+- Complaint: the customer expresses dissatisfaction or explicitly wants to complain
+- Other: none of the above
+Output only the category name and nothing else.
 
-客户消息：{text}
+Customer message: {text}
 ```
 
-**C few-shot**：B 的说明放进 system，再用 user / assistant 消息给 5 个“示范问答”，最后才是真正要分类的消息。
+**C, few-shot**: B's instructions go into the system message, followed by 5 "example Q&As" as user / assistant messages, and finally the real message to classify.
 
 ```python
-messages = [{"role": "system", "content": B 的说明}]
-for q, a in FEW_SHOT:                                      # 示例不能来自测试集
+messages = [{"role": "system", "content": B's instructions}]
+for q, a in FEW_SHOT:                                      # examples must not come from the test set
     messages += [{"role": "user", "content": q}, {"role": "assistant", "content": a}]
 messages.append({"role": "user", "content": text})
 ```
 
-## 运行步骤
+## How to run
 
 ```powershell
 docker compose exec lab python "03. LLM Basics/03-prompt-engineering/main.py"
 ```
 
-## 运行结果
+## Output
 
 ```
 == A 模糊的提示 ==
@@ -82,25 +84,27 @@ docker compose exec lab python "03. LLM Basics/03-prompt-engineering/main.py"
   准确率 11/12
 ```
 
-## 怎么读
+(期望 = expected; 模型输出 = model output; 准确率 = accuracy. Under A the model writes free-form descriptions such as "this message is an enquiry about current mortgage rates".)
 
-- **A 的 0/12 不是模型笨，是没说清楚要什么**：模型的理解大多是对的（“关于房贷利率的询问”），但它不知道有哪些类别、要什么格式，程序也就没法用它的输出。把模型当成一个**很聪明但第一天上班、完全不了解背景的新同事**：你不说，它就不知道。
-- **B 一下子到了 11/12。** 提示词工程最大的收益几乎都来自这一步：任务、选项、定义、输出格式。
-- **C 没有比 B 更好**，两者错在同一条：“怎么修改手机银行的登录密码”被分成了“转账问题”。few-shot 不是万能的，它对**格式**帮助最大，对模型本身理解不了的边界情况帮助有限。可以试试：在“其他”的定义里写明“包括账户设置、密码、营业时间等”。
-- 最重要的是这个**方法**：先准备一小份标注数据，每改一次提示词就跑一遍、看分数。这和[第 1 章](../../01.%20Machine%20Learning/README.md)用测试集评估模型是一回事。不这样做，你改提示词时修好了一个 case，可能悄悄弄坏了另外三个。
+## How to read it
 
-## 常用的提示词技巧
+- **A's 0/12 isn't because the model is dumb; it's because nobody said what was wanted.** The model mostly understood correctly ("an enquiry about mortgage rates"), but it didn't know the categories or the format, so the program can't use its output. Treat the model as **a very smart new colleague on their first day who knows nothing about the context**: if you don't say it, they don't know it.
+- **B jumps straight to 11/12.** Almost all of the gain from prompt engineering comes from this step: the task, the options, the definitions, the output format.
+- **C is no better than B**; both get the same one wrong: "How do I change my mobile-banking login password?" is classified as "transfer issue". Few-shot isn't magic: it helps most with **format** and less with edge cases the model fundamentally doesn't get. Try writing in the definition of "Other": "including account settings, passwords, opening hours, etc."
+- The most important thing is the **method**: prepare a small labelled dataset first, and every time you change the prompt, run it and look at the score. This is the same thing as evaluating a model on a test set in [chapter 1](../../01.%20Machine%20Learning/README.md). Without it, fixing one case while changing a prompt may quietly break three others.
 
-| 技巧 | 例子 |
+## Common prompting techniques
+
+| Technique | Example |
 |---|---|
-| 给身份和背景 | “你是银行客服工单分类器，结果会直接进入工单系统” |
-| 列出选项和定义 | 本 case 的 B |
-| 规定输出格式 | “只输出类别名称”、“输出 JSON”（更可靠的做法见 [case 04](../04-structured-output/README.md)） |
-| few-shot 示例 | 本 case 的 C；示例要覆盖各类别、贴近真实数据 |
-| 让模型先思考再回答 | “先分析客户的主要诉求，再给出类别”（分步推理，对复杂任务有效，但输出更长、更慢） |
-| 用分隔符包住数据 | `<message>…</message>`，防止数据和指令混在一起（见 [05-03](../../05.%20Agents/03-prompt-injection/README.md)） |
+| Give an identity and context | "You are a bank ticket classifier; your result goes straight into the ticketing system" |
+| List the options and their definitions | Prompt B in this case |
+| Specify the output format | "Output only the category name", "output JSON" (a more reliable way is in [case 04](../04-structured-output/README.md)) |
+| Few-shot examples | Prompt C; examples should cover every category and look like real data |
+| Let the model think before answering | "First analyse the customer's main request, then give the category" (step-by-step reasoning helps complex tasks, but output is longer and slower) |
+| Wrap data in delimiters | `<message>…</message>`, so data and instructions don't mix (see [05-03](../../05.%20Agents/03-prompt-injection/README.md)) |
 
-## 想一想
+## Try it
 
-- 按上面的提示改“其他”的定义，能到 12/12 吗？会不会把别的弄错？
-- 再写 10 条更难的消息（比如“卡丢了，而且你们客服态度很差”——这算挂失还是投诉？）。遇到这种情况，往往要先**改的是类别定义**，而不是提示词。
+- Change the definition of "Other" as suggested above. Can you reach 12/12? Does anything else break?
+- Write 10 harder messages (e.g. "Lost my card, and your customer service is terrible" — lost card or complaint?). In cases like this, what you usually need to **change first is the category definitions**, not the prompt.

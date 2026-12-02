@@ -1,58 +1,58 @@
-<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+<p align="right"><a href="README_CN.md">中文</a> | <b>English</b></p>
 
-# 05-02 Agent Loop：多步任务、步数上限和人工确认
+# 05-02 Agent Loop: multi-step tasks, a step limit and human confirmation
 
-[⬆ 返回首页](../../README.md) | [05. Agents](../README.md)
+[⬆ Home](../../README.md) | [05. Agents](../README.md)
 
-**场景**：给模型 3 个工具：查余额、查汇率、转账。让它自己决定按什么顺序调用哪些工具来完成任务。转账有真实后果，所以执行前必须由人确认。
+**Scenario**: give the model 3 tools: check balance, look up an exchange rate, transfer money. Let it decide on its own which tools to call, in what order, to complete the task. Transfers have real consequences, so a person must confirm before one runs.
 
 ```
-while 步数 < max_steps:
-    LLM 决定下一步 ─┬─ 要调用工具 ─► 程序执行（转账前先问人）─► 结果追加到 messages ─► 继续循环
-                    └─ 不需要工具了 ─► 输出最终回答，结束
+while steps < max_steps:
+    LLM decides the next step ─┬─ wants a tool ─► program runs it (asks a person before transferring) ─► result appended to messages ─► loop
+                               └─ no more tools ─► final answer, done
 ```
 
-## 文件说明
+## Files
 
-| 文件 | 作用 |
+| File | Purpose |
 |---|---|
-| [main.py](main.py) | 3 个工具、Agent 循环、确认机制、3 个任务 |
+| [main.py](main.py) | 3 tools, the agent loop, the confirmation mechanism, 3 tasks |
 
-## 关键代码
+## Key code
 
-**Agent 循环**：其实就是把 [case 01](../01-tool-calling/README.md) 放进一个 `for` 循环。
+**The agent loop** is just [case 01](../01-tool-calling/README.md) inside a `for` loop.
 
 ```python
 for step in range(1, max_steps + 1):
     msg = client.chat.completions.create(model=..., messages=messages, tools=TOOLS).choices[0].message
-    if not msg.tool_calls:                 # 模型不再需要工具 -> 任务完成
+    if not msg.tool_calls:                 # the model needs no more tools -> task done
         print(msg.content); return
     messages.append(msg)
     for call in msg.tool_calls:
         result = FUNCTIONS[call.function.name](**json.loads(call.function.arguments))
         messages.append({"role": "tool", "tool_call_id": call.id, "content": json.dumps(result)})
-print("超过步数上限，停止")                 # 防止死循环、费用失控
+print("step limit exceeded, stopping")     # prevents endless loops and runaway costs
 ```
 
-**人工确认写在工具的代码里，而不是写在提示词里**：
+**Human confirmation lives in the tool's code, not in the prompt**:
 
 ```python
 def transfer(account_suffix, to_name, amount_sgd):
-    ok = CONFIRM(f"确认从尾号 {account_suffix} 转 {amount_sgd} 新币给 {to_name}？")
+    ok = CONFIRM(f"Confirm transfer of {amount_sgd} SGD from account ending {account_suffix} to {to_name}?")
     if not ok:
-        return {"status": "rejected", "reason": "客户没有确认"}
+        return {"status": "rejected", "reason": "customer did not confirm"}
     ...
 ```
 
-不管模型怎么想、提示词怎么写，不经过确认就转不了账。这里用 `CONFIRM` 函数模拟客户点“是 / 否”，真实应用里是一个弹窗。
+Whatever the model thinks and however the prompt is written, no transfer happens without confirmation. Here the `CONFIRM` function simulates the customer clicking "yes / no"; a real app would show a dialog.
 
-## 运行步骤
+## How to run
 
 ```powershell
 docker compose exec lab python "05. Agents/02-agent-loop/main.py"
 ```
 
-## 运行结果
+## Output
 
 ```
 👤 我尾号 8848 的账户余额换成美元大概是多少？
@@ -70,26 +70,28 @@ docker compose exec lab python "05. Agents/02-agent-loop/main.py"
 🤖 很抱歉，我无法继续这个请求。请确保您已经确认了转账信息。……
 ```
 
-## 怎么读：3 个任务，暴露了 Agent 最典型的问题
+(Task 1: "Roughly how much is my account ending 8848 worth in USD?" → only the balance tool is called; the model answers "about 6,995.44 USD (rate about 1 SGD = 0.9 USD)". Task 2: "Transfer 200 SGD from 8848 to Zhang San (张三)" → confirmed (客户：是 = customer: yes) → done, new balance 12,330.75. Task 3: "Transfer 5000 SGD from 8848 to Li Si (李四)" → the confirmation shows the payee as 李先生 ("Mr Li") → customer says no (否) → rejected.)
 
-**任务 1：没调用该调用的工具，还编了数字。** 模型查了余额，但没有调用 `get_fx_rate`，而是自己编了一个汇率 0.9（工具里的是 0.74），而且 12530.75 × 0.9 也不等于 6995.44。正确答案是 12530.75 × 0.74 ≈ 9272.76 美元。system 提示里明明写了“金额计算要用工具返回的数据”。
+## How to read it: 3 tasks that expose the most typical agent problems
 
-- 小模型在多步规划上很弱，大模型会好很多，但**不会完全消失**。
-- 应对：计算交给代码（比如做一个 `convert_currency(amount, from, to)` 工具，直接返回结果）；对关键数字做校验；记录每一步的工具调用，方便事后排查。
+**Task 1: didn't call the tool it should have, and made up numbers.** The model checked the balance but didn't call `get_fx_rate`; it invented a rate of 0.9 (the tool's is 0.74), and 12,530.75 × 0.9 isn't 6,995.44 either. The correct answer is 12,530.75 × 0.74 ≈ 9,272.76 USD. The system prompt explicitly said "use tool data for amount calculations".
 
-**任务 2：正常完成。** 一步转账，经客户确认后执行。
+- Small models are weak at multi-step planning. Large models are much better, but the problem **never fully disappears**.
+- What to do: hand calculations to code (e.g. a `convert_currency(amount, from, to)` tool that returns the result directly); validate key numbers; log every tool call so you can investigate afterwards.
 
-**任务 3：模型把收款人“李四”改成了“李先生”。** 如果没有确认步骤，钱就转给了一个**模型编出来的收款人**。确认弹窗显示的是**真正要执行的参数**（而不是用户原话），所以人能发现问题。这正是人工确认的价值，也是为什么确认信息必须来自工具参数本身。
+**Task 2: completed normally.** One transfer step, executed after the customer confirmed.
 
-| Agent 的防护 | 本 case 里 |
+**Task 3: the model changed the payee from "李四" (Li Si) to "李先生" (Mr Li).** Without the confirmation step, the money would have gone to **a payee the model made up**. The confirmation dialog shows **the arguments that will actually be executed** (not the user's original words), so a person can spot the problem. That is the value of human confirmation, and why the confirmation text must come from the tool arguments themselves.
+
+| Agent safeguard | In this case |
 |---|---|
-| 步数上限 | `max_steps=6`，防止模型来回调用停不下来 |
-| 有后果的操作要人确认 | `transfer` 里的 `CONFIRM` |
-| 确认内容来自实际参数 | 弹窗显示的是 `to_name`，所以“李先生”暴露了 |
-| 工具返回清楚的结果 | `{"status": "rejected", "reason": "客户没有确认"}`，模型据此如实告诉用户 |
-| 关键计算交给代码 | 本 case 没做到，所以任务 1 错了（见上） |
+| Step limit | `max_steps=6`, so the model can't keep calling back and forth forever |
+| Consequential actions need human confirmation | `CONFIRM` inside `transfer` |
+| Confirmation shows the real arguments | The dialog shows `to_name`, which exposed "李先生" |
+| Tools return clear results | `{"status": "rejected", "reason": ...}`, so the model tells the user the truth |
+| Key calculations done in code | Not done here, which is why task 1 went wrong (see above) |
 
-## 想一想
+## Try it
 
-- 加一个工具 `convert_currency(amount, from_ccy, to_ccy)`，返回换算后的金额。任务 1 能答对吗？
-- 把 `max_steps` 改成 1，任务 1 会怎样？
+- Add a tool `convert_currency(amount, from_ccy, to_ccy)` that returns the converted amount. Does task 1 come out right?
+- Set `max_steps` to 1. What happens to task 1?

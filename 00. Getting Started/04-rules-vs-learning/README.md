@@ -1,48 +1,48 @@
-<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+<p align="right"><a href="README_CN.md">中文</a> | <b>English</b></p>
 
-# 00-04 Rules vs Learning：什么是“机器学习”
+# 00-04 Rules vs Learning: what "machine learning" means
 
-[⬆ 返回首页](../../README.md) | [00. Getting Started](../README.md)
+[⬆ Home](../../README.md) | [00. Getting Started](../README.md)
 
-**这是整个项目的第一课。** 后面所有的东西，从线性回归到大语言模型，都是这一个想法的放大版。
+**This is the first lesson of the whole project.** Everything that follows, from linear regression to large language models, is a scaled-up version of this one idea.
 
-**场景**：判断一封邮件是不是垃圾邮件。为了简单，只看一个数：邮件里出现“免费”“中奖”这类可疑词的次数。规则是“可疑词 ≥ 阈值 就算垃圾邮件”。阈值定多少？
+**Scenario**: decide whether an email is spam. To keep it simple, look at a single number: how many suspicious words ("free", "you've won", …) the email contains. The rule is "suspicious words ≥ threshold → spam". What should the threshold be?
 
 ```
-传统编程：  人 ──想出规则──► 程序 ──► 结果
-机器学习：  数据（带答案的例子）──► 程序自己找出规则 ──► 用规则判断新数据
+Traditional programming:  a person ──writes the rule──► program ──► result
+Machine learning:         data (examples with answers) ──► the program finds the rule ──► apply it to new data
 ```
 
-## 文件说明
+## Files
 
-| 文件 | 作用 |
+| File | Purpose |
 |---|---|
-| [main.py](main.py) | 纯 Python，不用任何 AI 库。17 个训练样本、8 个测试样本直接写在代码里 |
+| [main.py](main.py) | Plain Python, no AI libraries. 17 training examples and 8 test examples are written directly in the code |
 
-## 关键代码
+## Key code
 
 ```python
 def accuracy(threshold, data):
     correct = sum((count >= threshold) == is_spam for count, is_spam in data)
     return correct / len(data)
 
-# 方式 1：人凭感觉定规则
+# Way 1: a person picks the rule by gut feeling
 human_threshold = 2
 
-# 方式 2：让程序从例子里学：每个阈值都试一遍，留下在训练数据上最准的
+# Way 2: the program learns it from examples: try every threshold, keep the most accurate on the training data
 for t in range(0, 9):
     acc = accuracy(t, train)
     if acc > best_acc:
         best_threshold, best_acc = t, acc
 ```
 
-## 运行步骤
+## How to run
 
 ```powershell
 docker compose exec lab python "00. Getting Started/04-rules-vs-learning/main.py"
 ```
 
-## 运行结果
+## Output
 
 ```
 方式 1 人写规则：阈值 = 2
@@ -63,25 +63,27 @@ docker compose exec lab python "00. Getting Started/04-rules-vs-learning/main.py
   训练数据准确率 94%，新数据准确率 88%
 ```
 
-## 怎么读：机器学习的 5 个基本词
+In English: way 1 (a person writes the rule, threshold 2) gets 71% on the training data and 75% on new data. Way 2 tries every threshold, learns threshold 4, and gets 94% on the training data and 88% on new data.
 
-把这 30 行代码对应到机器学习的术语上：
+## How to read it: the 5 basic words of machine learning
 
-| 术语 | 在这个例子里 | 在后面的章节里 |
+Mapping these 30 lines onto machine-learning terms:
+
+| Term | In this example | In later chapters |
 |---|---|---|
-| **数据**（带标签的样本） | `train`：每封邮件的可疑词数量 + 是不是垃圾邮件 | 1000 笔贷款记录（第 1 章）、互联网上的海量文本（大模型） |
-| **模型** | 规则的形状：`count >= 阈值` | 一个公式、一棵决策树、一个神经网络 |
-| **参数** | 阈值，只有 1 个 | 线性回归 4 个；本项目用的大模型约 15 亿个 |
-| **训练** | `for` 循环把阈值试一遍，选最好的 | 梯度下降（[02-01](../../02.%20Deep%20Learning/01-gradient-descent/README.md)）：参数太多没法一个个试，就沿着“让错误变小”的方向一点点调 |
-| **评估** | 在没见过的 `test` 上算准确率 | 测试集、评测集（[04-04](../../04.%20RAG/04-rag-evaluation/README.md)） |
+| **Data** (labelled samples) | `train`: each email's suspicious-word count + whether it is spam | 1000 loan records (chapter 1); huge amounts of internet text (LLMs) |
+| **Model** | The shape of the rule: `count >= threshold` | A formula, a decision tree, a neural network |
+| **Parameters** | The threshold; just 1 | 4 in linear regression; about 1.5 billion in the LLM this project uses |
+| **Training** | A `for` loop tries every threshold and keeps the best | Gradient descent ([02-01](../../02.%20Deep%20Learning/01-gradient-descent/README.md)): too many parameters to try one by one, so nudge them step by step in the direction that reduces the error |
+| **Evaluation** | Accuracy on the unseen `test` set | Test sets and eval sets ([04-04](../../04.%20RAG/04-rag-evaluation/README.md)) |
 
-几个值得注意的地方：
+Worth noticing:
 
-- 人凭感觉定的 2 不算离谱，但数据给出的 4 明显更好。数据多、规则复杂时，人就更难凭感觉定好了。这就是机器学习的价值。
-- 学到的规则在训练数据上 94%，在新数据上 88%。**新数据上的成绩才是真本事**，因为训练数据已经“见过”了。这个差距在 [02-03 过拟合](../../02.%20Deep%20Learning/03-overfitting/README.md)里会被放大到很极端。
-- 大语言模型也是一样的结构：数据是大量文本，模型是一个巨大的神经网络，任务是“猜下一个词”，训练就是不断调整参数，让它猜得越来越准。
+- The person's guess of 2 isn't crazy, but the data says 4 is clearly better. With more data and more complex rules, gut feeling gets even worse. That is the value of machine learning.
+- The learned rule scores 94% on the training data and 88% on new data. **The score on new data is what counts**, because the training data has already been "seen". [02-03 Overfitting](../../02.%20Deep%20Learning/03-overfitting/README.md) shows this gap at its most extreme.
+- Large language models have the same structure: the data is huge amounts of text, the model is a giant neural network, the task is "guess the next word", and training keeps adjusting the parameters so the guesses get better.
 
-## 想一想
+## Try it
 
-- 往 `train` 里加 5 封可疑词数量为 3 的垃圾邮件，学到的阈值会变吗？
-- 如果再加一个特征“发件人是否在通讯录里”，规则该长什么样？这时候“每个组合都试一遍”还可行吗？
+- Add 5 spam emails with 3 suspicious words each to `train`. Does the learned threshold change?
+- Add a second feature, "is the sender in my contacts?". What should the rule look like now? Is "try every combination" still practical?

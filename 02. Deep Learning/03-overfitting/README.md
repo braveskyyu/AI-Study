@@ -1,23 +1,23 @@
-<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+<p align="right"><a href="README_CN.md">中文</a> | <b>English</b></p>
 
-# 02-03 Overfitting：背答案 vs 学规律
+# 02-03 Overfitting: memorising answers vs learning patterns
 
-[⬆ 返回首页](../../README.md) | [02. Deep Learning](../README.md)
+[⬆ Home](../../README.md) | [02. Deep Learning](../README.md)
 
-**场景**：只拿 150 条贷款数据训练一个有 6.8 万个参数的大网络。参数比数据多得多，网络完全可以把每条训练数据“背下来”。看看会发生什么，以及怎么防止。
+**Scenario**: train a large network with 68,000 parameters on only 150 loan records. There are far more parameters than data, so the network can easily "memorise" every training example. See what happens, and how to prevent it.
 
 ```
-150 条训练 ─► 大网络（256×256）训练 1000 轮 ─► 每隔一段看 train 和 val 的 loss / 准确率
-400 条验证 ─┘
+150 training rows ─► big network (256×256) trained for 1000 epochs ─► check train and val loss / accuracy along the way
+400 validation rows ─┘
 ```
 
-## 文件说明
+## Files
 
-| 文件 | 作用 |
+| File | Purpose |
 |---|---|
-| [main.py](main.py) | 同一个网络训练两次：A 不加防护，B 加 Dropout + weight decay + early stopping |
+| [main.py](main.py) | Trains the same network twice: A with no protection, B with dropout + weight decay + early stopping |
 
-## 关键代码
+## Key code
 
 ```python
 nn.Sequential(nn.Linear(6, 256), nn.ReLU(), nn.Dropout(dropout),
@@ -25,34 +25,34 @@ nn.Sequential(nn.Linear(6, 256), nn.ReLU(), nn.Dropout(dropout),
               nn.Linear(256, 1))
 torch.optim.Adam(model.parameters(), lr=0.003, weight_decay=weight_decay)
 
-# early stopping：验证集 loss 连续 30 轮没变好就停，并回到最好的那一轮
+# Early stopping: stop when the validation loss hasn't improved for 30 epochs, and go back to the best epoch
 if val_loss < best_val: best_val, best_state = val_loss, copy_of_weights
 elif patience >= 30:   model.load_state_dict(best_state); break
 ```
 
-| 防过拟合手段 | 做法 | 直觉 |
+| Defence against overfitting | How | Intuition |
 |---|---|---|
-| **更多数据** | — | 最有效。背 150 道题容易，背 15 万道就只能找规律 |
-| **Dropout** | 训练时随机让 30% 的神经元输出 0 | 不能依赖某几个神经元死记，逼网络学更稳的特征 |
-| **Weight decay**（L2 正则） | 惩罚过大的权重 | 让模型更“简单”、更平滑 |
-| **Early stopping** | 验证集变差就停 | 在开始背答案之前停下 |
-| **更小的模型** | 减少层数 / 神经元 | 容量小就背不下来 |
+| **More data** | — | The most effective. Memorising 150 questions is easy; with 150,000 you have to find the pattern |
+| **Dropout** | During training, randomly zero 30% of neuron outputs | Can't rely on a few neurons to memorise; forces sturdier features |
+| **Weight decay** (L2 regularisation) | Penalise large weights | Keeps the model "simpler" and smoother |
+| **Early stopping** | Stop when validation gets worse | Stop before it starts memorising |
+| **Smaller model** | Fewer layers / neurons | Too little capacity to memorise |
 
-## 三份数据
+## Three datasets
 
-| | 用途 |
+| | Used for |
 |---|---|
-| 训练集 train | 用来更新参数 |
-| 验证集 validation | 训练过程中**监控**、调参、决定何时停（本 case 用的） |
-| 测试集 test | 全部做完后**只用一次**，报告最终成绩 |
+| Training set | Updating the parameters |
+| Validation set | **Monitoring** during training, tuning, deciding when to stop (used in this case) |
+| Test set | Used **only once** at the very end to report the final score |
 
-## 运行步骤
+## How to run
 
 ```powershell
 docker compose exec lab python "02. Deep Learning/03-overfitting/main.py"
 ```
 
-## 运行结果
+## Output
 
 ```
 == A 大网络 + 小数据，训练 1000 轮 ==
@@ -72,12 +72,14 @@ docker compose exec lab python "02. Deep Learning/03-overfitting/main.py"
   最终：train_acc=0.853  val_acc=0.785
 ```
 
-## 怎么读
+(A = big network + small data, 1000 epochs. B = with dropout, weight decay and early stopping: stopped at epoch 38 and went back to the best validation epoch, 8. 最终 = final.)
 
-- **A 是教科书式的过拟合**：train_loss 降到 0、训练集准确率 100%，但 val_loss 从 0.556 一路涨到 3.411。模型对训练数据“确信无疑”，对新数据却越来越自信地犯错。val_acc 停在 0.77，和“全部猜不违约”差不多。
-- **B 在第 8 轮就达到了验证集最好的状态**，后面 30 轮都没变好，于是停下并回到第 8 轮。训练集准确率只有 85%，但验证集反而更好。
-- 结论：**训练集上的成绩不说明任何问题，只有没见过的数据上的成绩才算数。** 这一点对大模型同样成立：评测题如果混进了训练数据（“数据污染”），分数就不可信。
+## How to read it
 
-## 想一想
+- **A is textbook overfitting**: train loss falls to 0 and training accuracy hits 100%, but val loss climbs from 0.556 all the way to 3.411. The model is "certain" about the training data and makes ever more confident mistakes on new data. val_acc sits at 0.77, about the same as "always guess no default".
+- **B reached its best validation state at epoch 8**, didn't improve for the next 30 epochs, so it stopped and went back to epoch 8. Training accuracy is only 85%, but validation is actually better.
+- Conclusion: **the score on the training set proves nothing; only the score on unseen data counts.** This holds for LLMs too: if benchmark questions leak into the training data ("data contamination"), the scores can't be trusted.
 
-- 把训练集从 150 改成 700（`train_size=700`，验证集相应调小），A 的过拟合还会这么严重吗？
+## Try it
+
+- Increase the training set from 150 to 700 (`train_size=700`, shrinking the validation set accordingly). Is A's overfitting still this severe?

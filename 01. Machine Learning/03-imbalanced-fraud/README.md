@@ -1,44 +1,44 @@
-<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+<p align="right"><a href="README_CN.md">中文</a> | <b>English</b></p>
 
-# 01-03 Imbalanced Data：99% 准确率的陷阱
+# 01-03 Imbalanced Data: the 99%-accuracy trap
 
-[⬆ 返回首页](../../README.md) | [01. Machine Learning](../README.md)
+[⬆ Home](../../README.md) | [01. Machine Learning](../README.md)
 
-**场景**：识别信用卡盗刷。5000 笔交易里只有 78 笔是欺诈（1.56%）。正例极少的问题很常见：欺诈、设备故障、罕见病诊断、垃圾评论。
+**Scenario**: detect credit-card fraud. Out of 5000 transactions only 78 are fraud (1.56%). Problems with very few positive examples are common: fraud, equipment failure, rare diseases, spam reviews.
 
 ```
-card_txn.csv（5000 笔，欺诈 1.56%）─► 特征工程（log 金额、是否深夜）─► 4 种做法对比
+card_txn.csv (5000 txns, 1.56% fraud) ─► feature engineering (log amount, is-night) ─► compare 4 approaches
 ```
 
-## 文件说明
+## Files
 
-| 文件 | 作用 |
+| File | Purpose |
 |---|---|
-| [main.py](main.py) | 4 种做法的对比 |
-| [data/card_txn.csv](data/card_txn.csv) | `amount`、`hour`、`is_foreign`、`txn_count_1h`（1 小时内交易次数）、`merchant_risk`，标签 `is_fraud` |
+| [main.py](main.py) | Compares 4 approaches |
+| [data/card_txn.csv](data/card_txn.csv) | `amount`, `hour`, `is_foreign`, `txn_count_1h` (transactions in the last hour), `merchant_risk`; label `is_fraud` |
 
-## 关键代码
+## Key code
 
 ```python
-# 特征工程：把原始数据变成更好学的形式
-df["log_amount"] = np.log1p(df["amount"])                        # 金额差距太大，取对数
-df["is_night"] = df["hour"].isin([0, 1, 2, 3, 4, 23]).astype(int)  # 小时 23 和 0 很近，但数字上差 23
+# Feature engineering: turn raw data into something easier to learn
+df["log_amount"] = np.log1p(df["amount"])                          # amounts vary hugely: take the log
+df["is_night"] = df["hour"].isin([0, 1, 2, 3, 4, 23]).astype(int)  # hours 23 and 0 are close in time but 23 apart as numbers
 
-# A: 什么都不学，永远说“不是欺诈”
+# A: learn nothing, always say "not fraud"
 DummyClassifier(strategy="most_frequent")
-# C: 训练时让“漏掉一笔欺诈”的惩罚变大（按类别比例自动算，约 65 倍）
+# C: during training, make "missing a fraud" cost more (auto-computed from class ratio, about 65x)
 LogisticRegression(class_weight="balanced")
-# D: 模型不变，只改判定线：概率 >= t 就报警
+# D: same model, just move the decision line: alert when probability >= t
 (plain.predict_proba(X_test)[:, 1] >= t)
 ```
 
-## 运行步骤
+## How to run
 
 ```powershell
 docker compose exec lab python "01. Machine Learning/03-imbalanced-fraud/main.py"
 ```
 
-## 运行结果
+## Output
 
 ```
 共 5000 笔交易，欺诈 78 笔（1.56%）
@@ -55,20 +55,22 @@ D 阈值 0.1                    accuracy=0.995  recall=1.00  precision=0.74  抓
 D 阈值 0.05                   accuracy=0.992  recall=1.00  precision=0.66  抓到 23/23 笔欺诈，共报警 35 次
 ```
 
-## 怎么读
+(A = always say "not fraud"; B = plain logistic regression; D = model B with threshold 0.5 / 0.3 / 0.1 / 0.05. "抓到 x/23 笔欺诈，共报警 y 次" = caught x of 23 frauds with y alerts in total.)
 
-1. **A 是一个什么都没学的“模型”，准确率却有 98.5%**，一笔欺诈都没抓到。不平衡数据上，准确率几乎没有意义，要看 recall 和 precision。
-2. **C 的 accuracy 比 B 还低，但抓到了全部 23 笔**，代价是多了 22 次误报。准确率下降反而是好事，因为业务目标是抓欺诈，不是“判对得多”。
-3. **D：同一个模型，只是移动阈值**，就能在“漏报”和“误报”之间滑动。阈值越低，抓得越全，误报越多。选哪个阈值是**业务决定**：一次误报的成本（打电话确认、客户体验）和一次漏报的成本（损失金额）哪个更大。
+## How to read it
 
-| 做法 | 改了什么 | 什么时候用 |
+1. **A is a "model" that learned nothing, yet it has 98.5% accuracy** and catches zero fraud. On imbalanced data accuracy is almost meaningless; look at recall and precision.
+2. **C has lower accuracy than B but catches all 23 frauds**, at the cost of 22 more false alarms. Lower accuracy is actually good here, because the business goal is catching fraud, not "being right most often".
+3. **D: the same model, only the threshold moves**, and you slide between "misses" and "false alarms". The lower the threshold, the more you catch and the more false alarms you get. Which threshold to pick is a **business decision**: which costs more, a false alarm (a call to the customer, a worse experience) or a miss (the lost amount)?
+
+| Approach | What changes | When to use |
 |---|---|---|
-| `class_weight="balanced"` | 训练过程：少数类的错误惩罚更重 | 想让模型本身更重视少数类 |
-| 调阈值 | 训练后的判定线 | 最灵活，不用重新训练，上线后也能按业务调整 |
-| 过采样 / 欠采样（SMOTE 等） | 训练数据本身 | 了解即可，可选库 `imbalanced-learn` |
+| `class_weight="balanced"` | Training: errors on the minority class are penalised more | You want the model itself to care more about the minority class |
+| Moving the threshold | The decision line after training | Most flexible: no retraining, can be adjusted to business needs after going live |
+| Over/under-sampling (SMOTE etc.) | The training data itself | Good to know about; library `imbalanced-learn` |
 
-> 这份模拟数据里欺诈特征比较明显，所以普通逻辑回归已经表现不错。真实数据要难得多，但“只看准确率会被骗”“阈值是业务决定”这两点不会变。
+> The fraud signals in this synthetic data are fairly obvious, so plain logistic regression already does well. Real data is much harder, but "accuracy alone will fool you" and "the threshold is a business decision" stay true.
 
-## 想一想
+## Try it
 
-- 如果每次误报的人工核查成本是 5 元，每次漏报平均损失 2000 元，上面哪个阈值的总成本最低？
+- If each false alarm costs 5 to check manually and each missed fraud loses 2000 on average, which threshold above has the lowest total cost?

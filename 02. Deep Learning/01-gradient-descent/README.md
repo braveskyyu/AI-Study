@@ -1,59 +1,59 @@
-<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+<p align="right"><a href="README_CN.md">中文</a> | <b>English</b></p>
 
-# 02-01 Gradient Descent：模型是怎么“学”的
+# 02-01 Gradient Descent: how a model "learns"
 
-[⬆ 返回首页](../../README.md) | [02. Deep Learning](../README.md)
+[⬆ Home](../../README.md) | [02. Deep Learning](../README.md)
 
-**场景**：还是 [01-01](../../01.%20Machine%20Learning/01-linear-regression/README.md) 的额度数据，只用月收入一个特征，学 `额度 = w × 收入 + b`。这次不调用现成的 `LinearRegression`，而是自己一步一步把 w 和 b 调出来。
+**Scenario**: the credit-limit data from [01-01](../../01.%20Machine%20Learning/01-linear-regression/README.md), using only monthly income, to learn `limit = w × income + b`. This time we don't call a ready-made `LinearRegression`; we tune w and b ourselves, one step at a time.
 
 ```
-随便猜 w=0, b=0 ─► 算预测 ─► 算 loss ─► 算梯度（往哪边调 loss 会变大）─► 往反方向走一小步 ─► 重复 2000 次
+start with a guess w=0, b=0 ─► predict ─► compute loss ─► compute gradient (which way makes the loss bigger) ─► take a small step the other way ─► repeat 2000 times
 ```
 
-## 文件说明
+## Files
 
-| 文件 | 作用 |
+| File | Purpose |
 |---|---|
-| [main.py](main.py) | 第 1 部分用 numpy 手写；第 2 部分用 PyTorch 做同样的事 |
+| [main.py](main.py) | Part 1 by hand with numpy; part 2 does the same with PyTorch |
 
-## 关键代码
+## Key code
 
-**手写版**：
+**By hand**:
 
 ```python
 pred  = w * x + b
-loss  = ((pred - y) ** 2).mean()          # MSE：误差平方的平均
-grad_w = 2 * ((pred - y) * x).mean()      # loss 对 w 的导数
-grad_b = 2 * (pred - y).mean()            # loss 对 b 的导数
-w -= lr * grad_w                          # 往梯度的反方向走
+loss  = ((pred - y) ** 2).mean()          # MSE: mean squared error
+grad_w = 2 * ((pred - y) * x).mean()      # derivative of the loss w.r.t. w
+grad_b = 2 * (pred - y).mean()            # derivative of the loss w.r.t. b
+w -= lr * grad_w                          # step against the gradient
 b -= lr * grad_b
 ```
 
-**PyTorch 版**：导数不用自己推，`loss.backward()` 自动算。
+**PyTorch**: no need to derive the derivatives; `loss.backward()` computes them automatically.
 
 ```python
-optimizer.zero_grad()            # 1. 清掉上一步的梯度
-loss = loss_fn(model(X), Y)      # 2. 前向：算预测和 loss
-loss.backward()                  # 3. 反向：自动算出每个参数的梯度
-optimizer.step()                 # 4. 更新：参数 -= 学习率 × 梯度
+optimizer.zero_grad()            # 1. clear the gradients from the previous step
+loss = loss_fn(model(X), Y)      # 2. forward: compute prediction and loss
+loss.backward()                  # 3. backward: compute every parameter's gradient automatically
+optimizer.step()                 # 4. update: parameter -= learning rate × gradient
 ```
 
-**这 4 行是所有深度学习训练的骨架**，包括训练 GPT 这样的大模型，区别只是模型更大、数据更多、用 GPU。
+**These 4 lines are the skeleton of all deep-learning training**, including training large models like GPT. The difference is only a bigger model, more data and GPUs.
 
-| 概念 | 比喻 |
+| Concept | Analogy |
 |---|---|
-| loss（损失） | 你离山谷底部有多高。越小越好 |
-| 梯度 gradient | 脚下哪个方向最陡（往上） |
-| 学习率 learning rate | 每一步迈多大。太大会跨过谷底来回震荡甚至发散；太小走得很慢 |
-| 训练 | 蒙着眼睛下山：每次感受一下坡度，往下迈一小步 |
+| Loss | How high above the valley floor you are. Lower is better |
+| Gradient | Which direction is steepest (uphill) under your feet |
+| Learning rate | How big each step is. Too big and you overshoot the valley, bouncing back and forth or even diverging; too small and progress is slow |
+| Training | Walking downhill blindfolded: feel the slope, take a small step down, repeat |
 
-## 运行步骤
+## How to run
 
 ```powershell
 docker compose exec lab python "02. Deep Learning/01-gradient-descent/main.py"
 ```
 
-## 运行结果
+## Output
 
 ```
 == 第 1 部分：手写梯度下降（numpy）==
@@ -71,13 +71,15 @@ docker compose exec lab python "02. Deep Learning/01-gradient-descent/main.py"
   step 2000  loss=   26.79  w=3.018  b=5.231
 ```
 
-怎么读：
+(Part 1: gradient descent by hand with numpy. Part 2: the same with PyTorch autograd.)
 
-- 前 10 步 loss 从 1767 掉到 31，大方向很快找到；之后 b 慢慢从 0.3 爬到 5.2。这种“先快后慢”是梯度下降的典型曲线。
-- 最后 w≈3.0。b 停在 5.2 左右，因为这里只用了收入一个特征，工作年限和负债的影响被平均进了截距里。
-- 两种写法结果几乎一样（PyTorch 的 w、b 初始值是随机的，所以开头不同）。
+How to read it:
 
-## 想一想
+- In the first 10 steps the loss drops from 1767 to 31: the general direction is found quickly. After that b slowly climbs from 0.3 to 5.2. "Fast at first, then slow" is the typical gradient-descent curve.
+- In the end w≈3.0. b settles around 5.2 because only one feature (income) is used here; the effects of years employed and debt get averaged into the intercept.
+- Both versions give almost the same result (PyTorch starts w and b at random values, so the first steps differ).
 
-- 把 `lr` 改成 `0.02`，再跑手写版，loss 会怎样？（提示：会发散成 `inf` / `nan`。）
-- 改成 `0.0005` 呢？2000 步够不够？
+## Try it
+
+- Change `lr` to `0.02` and rerun the hand-written version. What happens to the loss? (Hint: it diverges to `inf` / `nan`.)
+- What about `0.0005`? Are 2000 steps enough?

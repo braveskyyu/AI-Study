@@ -1,40 +1,40 @@
-<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+<p align="right"><a href="README_CN.md">中文</a> | <b>English</b></p>
 
-# 00-03 pandas：用代码处理表格
+# 00-03 pandas: working with tables in code
 
-[⬆ 返回首页](../../README.md) | [00. Getting Started](../README.md)
+[⬆ Home](../../README.md) | [00. Getting Started](../README.md)
 
-**为什么要学**：机器学习的数据大多是表格（CSV、数据库表）。训练任何模型之前，都要先**看数据**：有多少行、每列是什么范围、有没有缺失、标签是否均衡。pandas 就是 Python 里的 Excel / SQL。
+**Why learn it**: most machine-learning data is tabular (CSV files, database tables). Before training any model, **look at the data**: how many rows, the range of each column, missing values, whether the labels are balanced. pandas is Excel / SQL for Python.
 
-用的数据是[第 1 章](../../01.%20Machine%20Learning/02-classification/README.md)的 1000 笔贷款记录，`default` = 1 表示违约。
+The data is the 1000 loan records from [chapter 1](../../01.%20Machine%20Learning/02-classification/README.md); `default` = 1 means the loan defaulted.
 
-## 文件说明
+## Files
 
-| 文件 | 作用 |
+| File | Purpose |
 |---|---|
-| [main.py](main.py) | 7 个常用操作 |
+| [main.py](main.py) | 7 common operations |
 
-## 和 SQL 的对照
+## pandas vs SQL
 
-| 想做的事 | SQL | pandas |
+| What you want | SQL | pandas |
 |---|---|---|
-| 读表 | `SELECT * FROM t` | `df = pd.read_csv("t.csv")` |
-| 看前几行 | `... LIMIT 5` | `df.head()` |
-| 选列 + 过滤 | `SELECT age, debt_ratio FROM t WHERE debt_ratio > 0.7` | `df.loc[df["debt_ratio"] > 0.7, ["age", "debt_ratio"]]` |
-| 新增计算列 | `SELECT loan / income AS ratio` | `df["ratio"] = df["loan"] / df["income"]` |
-| 分组汇总 | `SELECT k, COUNT(*), AVG(v) FROM t GROUP BY k` | `df.groupby("k")["v"].agg(["count", "mean"])` |
-| 计数 | `SELECT v, COUNT(*) GROUP BY v` | `df["v"].value_counts()` |
-| 空值 | `WHERE x IS NULL` / `COALESCE` | `df["x"].isna()` / `df["x"].fillna(...)` |
+| Read a table | `SELECT * FROM t` | `df = pd.read_csv("t.csv")` |
+| First few rows | `... LIMIT 5` | `df.head()` |
+| Select + filter | `SELECT age, debt_ratio FROM t WHERE debt_ratio > 0.7` | `df.loc[df["debt_ratio"] > 0.7, ["age", "debt_ratio"]]` |
+| Computed column | `SELECT loan / income AS ratio` | `df["ratio"] = df["loan"] / df["income"]` |
+| Group and aggregate | `SELECT k, COUNT(*), AVG(v) FROM t GROUP BY k` | `df.groupby("k")["v"].agg(["count", "mean"])` |
+| Count values | `SELECT v, COUNT(*) GROUP BY v` | `df["v"].value_counts()` |
+| Nulls | `WHERE x IS NULL` / `COALESCE` | `df["x"].isna()` / `df["x"].fillna(...)` |
 
-一张表叫 **DataFrame**，其中一列叫 **Series**。
+A table is a **DataFrame**; one column is a **Series**.
 
-## 运行步骤
+## How to run
 
 ```powershell
 docker compose exec lab python "00. Getting Started/03-pandas/main.py"
 ```
 
-## 运行结果（节选）
+## Output (excerpt)
 
 ```
 1. 大小: (1000, 7) (行, 列)
@@ -62,13 +62,15 @@ late_payments_12m
 7. 缺失值个数: 2 -> 用中位数填补: 11.3
 ```
 
-## 怎么读：训练模型前，数据已经告诉了你很多
+(人数 = count, 违约率 = default rate, 标签分布 = label distribution, 缺失值个数 = number of missing values.)
 
-- **第 2 步 `describe()`**：一眼看出每列的范围。年龄 21~64，负债率 0~0.8，各列数值大小差很多，所以后面训练时要做“缩放”（[01-02](../../01.%20Machine%20Learning/02-classification/README.md)）。`default` 的平均值 0.23 = 违约率 23%。
-- **第 5 步**：逾期 0 次的人违约率 11%，逾期 2 次就到了 43%。“逾期次数”显然是很有用的特征。这一步叫**探索性数据分析（EDA）**，经常比换模型更有收获。
-- 但逾期 5 次的只有 2 个人，违约率 100% 不可靠。**样本太少的分组，结论不能当真。**
-- **第 6 步**：772 vs 228，标签不太均衡。如果是 990 vs 10，就要用 [01-03](../../01.%20Machine%20Learning/03-imbalanced-fraud/README.md) 的方法。
+## How to read it: the data tells you a lot before any model is trained
 
-## 想一想
+- **Step 2 `describe()`**: the range of every column at a glance. Age 21–64, debt ratio 0–0.8: the columns are on very different scales, which is why the later cases "scale" the features ([01-02](../../01.%20Machine%20Learning/02-classification/README.md)). The mean of `default` is 0.23 = a 23% default rate.
+- **Step 5**: people with 0 late payments default 11% of the time; with 2 late payments it is already 43%. "Late payments" is clearly a useful feature. This step is called **exploratory data analysis (EDA)**, and it often pays off more than trying another model.
+- But only 2 people had 5 late payments, so that 100% default rate is not reliable. **Don't trust conclusions from groups with very few samples.**
+- **Step 6**: 772 vs 228, the labels are somewhat imbalanced. At 990 vs 10 you would need the methods from [01-03](../../01.%20Machine%20Learning/03-imbalanced-fraud/README.md).
 
-- 按年龄段（20~29、30~39……）分组看违约率。提示：`df["age_group"] = df["age"] // 10 * 10`。
+## Try it
+
+- Group by age band (20–29, 30–39, …) and look at the default rate. Hint: `df["age_group"] = df["age"] // 10 * 10`.

@@ -1,64 +1,64 @@
-<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+<p align="right"><a href="README_CN.md">中文</a> | <b>English</b></p>
 
-# 01-02 Classification：预测是 / 否
+# 01-02 Classification: predicting yes / no
 
-[⬆ 返回首页](../../README.md) | [01. Machine Learning](../README.md)
+[⬆ Home](../../README.md) | [01. Machine Learning](../README.md)
 
-**场景**：根据申请人的年龄、收入、贷款金额、负债率、过去 12 个月的逾期次数和工作年限，预测这笔贷款会不会违约。答案只有两种（0 / 1），这类问题叫**分类**。
+**Scenario**: from an applicant's age, income, loan amount, debt ratio, number of late payments in the last 12 months and years employed, predict whether the loan will default. There are only two possible answers (0 / 1), so this is a **classification** problem.
 
 ```
-loan_default.csv（1000 笔，违约 22.8%）─► 75% 训练 / 25% 测试 ─► 逻辑回归 / 决策树 ─► 混淆矩阵、精确率、召回率
+loan_default.csv (1000 loans, 22.8% default) ─► 75% train / 25% test ─► logistic regression / decision tree ─► confusion matrix, precision, recall
 ```
 
-## 文件说明
+## Files
 
-| 文件 | 作用 |
+| File | Purpose |
 |---|---|
-| [main.py](main.py) | 训练两个模型并对比 |
-| [data/loan_default.csv](data/loan_default.csv) | 1000 行模拟数据，`default` 列是标签。[第 2 章](../../02.%20Deep%20Learning/README.md)也会用它 |
+| [main.py](main.py) | Trains two models and compares them |
+| [data/loan_default.csv](data/loan_default.csv) | 1000 rows of synthetic data; the `default` column is the label. [Chapter 2](../../02.%20Deep%20Learning/README.md) uses it too |
 
-## 关键代码
+## Key code
 
 ```python
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)
 
 models = {
-    "逻辑回归": make_pipeline(StandardScaler(), LogisticRegression()),
-    "决策树":   DecisionTreeClassifier(max_depth=3, random_state=42),
+    "logistic regression": make_pipeline(StandardScaler(), LogisticRegression()),
+    "decision tree":       DecisionTreeClassifier(max_depth=3, random_state=42),
 }
 ```
 
-| 写法 | 为什么 |
+| Code | Why |
 |---|---|
-| `stratify=y` | 让训练集和测试集的违约比例一样（都是 22.8%），否则可能碰巧测试集里违约特别少 |
-| `StandardScaler()` | 把每个特征缩放到均值 0、标准差 1。逻辑回归对特征的数值大小敏感（年龄几十，负债率零点几） |
-| `make_pipeline` | 把“缩放 + 模型”打包成一个整体，`fit` / `predict` 时自动先缩放，避免忘记 |
-| `max_depth=3` | 决策树最多问 3 层问题。不限制的话它会长到把训练集背下来（过拟合） |
+| `stratify=y` | Keeps the same default rate (22.8%) in both train and test sets; otherwise the test set might happen to have very few defaults |
+| `StandardScaler()` | Rescales each feature to mean 0, standard deviation 1. Logistic regression is sensitive to feature scale (age is in the tens, debt ratio below 1) |
+| `make_pipeline` | Bundles "scale + model" into one object, so `fit` / `predict` always scale first and you can't forget |
+| `max_depth=3` | The tree may ask at most 3 levels of questions. Without a limit it grows until it memorises the training set (overfitting) |
 
-## 怎么评价一个分类模型
+## How to evaluate a classifier
 
-**混淆矩阵**把预测结果分成 4 格：
+The **confusion matrix** splits predictions into 4 cells:
 
-| | 预测不违约 | 预测违约 |
+| | Predicted no default | Predicted default |
 |---|---|---|
-| **实际不违约** | TN 真阴性 ✅ | FP 误报 ❌（好客户被拒） |
-| **实际违约** | FN 漏报 ❌（坏账放出去了） | TP 真阳性 ✅ |
+| **Actually no default** | TN, true negative ✅ | FP, false alarm ❌ (good customer rejected) |
+| **Actually default** | FN, miss ❌ (bad loan approved) | TP, true positive ✅ |
 
-| 指标 | 公式 | 回答的问题 |
+| Metric | Formula | Question it answers |
 |---|---|---|
-| 准确率 accuracy | (TP+TN) / 全部 | 总共判对多少 |
-| 精确率 precision | TP / (TP+FP) | 我说“会违约”的人里，几成真的违约 |
-| 召回率 recall | TP / (TP+FN) | 真正违约的人里，我抓出来几成 |
+| Accuracy | (TP+TN) / all | How many did I get right overall? |
+| Precision | TP / (TP+FP) | Of the people I said "will default", how many actually did? |
+| Recall | TP / (TP+FN) | Of the people who actually defaulted, how many did I catch? |
 
-哪个指标重要取决于**哪种错误更贵**。放出一笔坏账通常比拒掉一个好客户代价大，所以贷款场景更看重召回率。
+Which metric matters depends on **which mistake is more expensive**. Approving a bad loan usually costs more than rejecting a good customer, so lending cares more about recall.
 
-## 运行步骤
+## How to run
 
 ```powershell
 docker compose exec lab python "01. Machine Learning/02-classification/main.py"
 ```
 
-## 运行结果
+## Output
 
 ```
 共 1000 笔贷款，违约 228 笔（22.8%）
@@ -93,13 +93,15 @@ docker compose exec lab python "01. Machine Learning/02-classification/main.py"
 新申请人（负债率 0.6，过去 12 个月逾期 3 次）的违约概率：91.8%
 ```
 
-怎么读：
+(The last line: a new applicant with debt ratio 0.6 and 3 late payments in 12 months has a 91.8% predicted probability of default.)
 
-- 准确率 84.4% 听起来不错，但**召回率只有 49%**：57 个真正违约的人只抓到 28 个。如果全部预测“不违约”，准确率也有 77%（193/250）。所以**只看准确率不够**，下一个 case 会把这个问题推到极端。
-- 决策树准确率略低，但它的规则可以直接打印出来给人看：“过去一年有逾期、月收入低于 7.55k、负债率高于 0.36 → 违约”。在需要向客户或监管解释的场景，**可解释性**本身就是价值。
-- 逻辑回归不只给 0/1，还给**概率**（91.8%）。拿到概率后可以自己决定线划在哪里，见 [case 03](../03-imbalanced-fraud/README.md)。
+How to read it:
 
-## 想一想
+- 84.4% accuracy sounds good, but **recall is only 49%**: of 57 people who actually defaulted, only 28 were caught. Predicting "no default" for everyone would already give 77% accuracy (193/250). So **accuracy alone is not enough**; the next case pushes this problem to the extreme.
+- The decision tree is slightly less accurate, but its rules can be printed for a person to read: "late payment in the last year, monthly income below 7.55k, debt ratio above 0.36 → default". When you must explain decisions to customers or regulators, **interpretability** has value of its own.
+- Logistic regression gives a **probability** (91.8%), not just 0/1. With a probability you can decide where to draw the line yourself; see [case 03](../03-imbalanced-fraud/README.md).
 
-- 把决策树的 `max_depth` 改成 `None`（不限制），训练集和测试集上的准确率分别会怎样？
-- 去掉 `StandardScaler()` 再跑逻辑回归，结果有变化吗？
+## Try it
+
+- Set the decision tree's `max_depth` to `None` (no limit). What happens to the accuracy on the training set and on the test set?
+- Remove `StandardScaler()` and run logistic regression again. Does the result change?

@@ -1,43 +1,45 @@
-<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+<p align="right"><a href="README_CN.md">中文</a> | <b>English</b></p>
 
-# 05. Agents（工具调用与智能体）
+# 05. Agents (tool calling and agents)
 
-[⬆ 返回首页](../README.md)
+[⬆ Home](../README.md)
 
-前面几章，模型只能“说”。这一章让它能“做”：查数据、算汇率、发起转账。
+In the earlier chapters the model could only "talk". This chapter lets it "act": look up data, convert currencies, start a transfer.
 
-关键在于：**模型本身从不执行任何代码。** 它只会返回“我想调用某某函数、参数是这些”，由**你的程序**决定执不执行、怎么执行，再把结果告诉模型。所谓 Agent，就是把这个过程放进一个循环，让模型可以连续调用多次工具，直到完成任务。
+The key point: **the model itself never runs any code.** It only returns "I'd like to call this function with these arguments"; **your program** decides whether and how to run it, then tells the model the result. An agent is simply this process in a loop, so the model can call tools several times until the task is done.
 
 ```
-           ┌──────────────────────────── 循环（有步数上限）────────────────────────────┐
-           ▼                                                                         │
-用户任务 ─► LLM ──"调用 get_fx_rate(SGD, USD)"──► 你的程序执行函数 ──结果──► 追加到 messages ─┘
-            │
-            └── 不再需要工具 ──► 最终回答
+            ┌────────────────────────────── loop (with a step limit) ───────────────────────────────┐
+            ▼                                                                                        │
+user task ─► LLM ──"call get_fx_rate(SGD, USD)"──► your program runs the function ──result──► appended to messages ─┘
+             │
+             └── no more tools needed ──► final answer
 ```
 
-## 3 个 case
+> The prompts and program output are in Chinese. The READMEs show that real output and explain what it means.
 
-| # | 文件夹 | 学什么 |
+## 3 cases
+
+| # | Folder | What you learn |
 |---|---|---|
-| 1 | [01-tool-calling](01-tool-calling/README.md) | 用 JSON Schema 描述工具；模型返回 `tool_calls`；程序执行后用 `role: tool` 回传；模型什么时候不调用工具 |
-| 2 | [02-agent-loop](02-agent-loop/README.md) | 多个工具、多步调用；`max_steps` 防止死循环；有副作用的操作（转账）必须人工确认 |
-| 3 | [03-prompt-injection](03-prompt-injection/README.md) | 外部数据里藏着“指令”时模型会怎样；把指令和数据分开；**真正的防护在程序里** |
+| 1 | [01-tool-calling](01-tool-calling/README.md) | Describing tools with JSON Schema; the model returns `tool_calls`; the program runs them and sends results back as `role: tool`; when the model doesn't call a tool |
+| 2 | [02-agent-loop](02-agent-loop/README.md) | Several tools, multi-step calls; `max_steps` against endless loops; actions with side effects (transfers) need human confirmation |
+| 3 | [03-prompt-injection](03-prompt-injection/README.md) | What the model does when external data hides "instructions"; separating instructions from data; **the real defence lives in your code** |
 
-## 什么时候需要 Agent
+## When do you need an agent?
 
-Agent 更灵活，但也更慢、更贵、更难预测。很多需求用固定流程（先 A 再 B 再 C，每一步调一次模型）就够了。[Anthropic 的 Building Effective Agents](https://www.anthropic.com/research/building-effective-agents) 的建议是：**从最简单的方案开始，只有在确实需要模型自己决定步骤时才用 Agent。**
+Agents are more flexible, but also slower, more expensive and less predictable. Many needs are met by a fixed workflow (do A, then B, then C, one model call per step). The advice in [Anthropic's Building Effective Agents](https://www.anthropic.com/research/building-effective-agents) is: **start with the simplest solution, and use an agent only when the model really needs to decide the steps itself.**
 
-| 方案 | 谁决定下一步 | 例子 |
+| Approach | Who decides the next step | Example |
 |---|---|---|
-| 单次调用 | — | 分类、抽取、翻译（第 3 章） |
-| 固定流程（workflow） | 你的代码 | RAG：先检索再生成（第 4 章） |
-| Agent | 模型 | “帮我看看余额够不够换 1000 美元，够的话转给张三” |
+| Single call | — | Classification, extraction, translation (chapter 3) |
+| Fixed workflow | Your code | RAG: retrieve first, then generate (chapter 4) |
+| Agent | The model | "Check whether my balance is enough to buy 1000 USD, and if so transfer it to Zhang San" |
 
-## MCP 是什么
+## What is MCP?
 
-本章的工具直接写在 Python 代码里。**MCP（Model Context Protocol）** 是一个开放协议，把“工具”做成独立的服务（MCP server），任何支持 MCP 的 AI 客户端（Claude Desktop、Claude Code、VS Code、Cursor 等）都能直接接入使用。原理和本章一样：工具名 + 描述 + JSON Schema 参数 → 模型请求调用 → server 执行并返回结果。学完本章再看 [MCP 官方文档](https://modelcontextprotocol.io/)会很容易理解。
+In this chapter the tools are written directly in Python. **MCP (Model Context Protocol)** is an open protocol that turns "tools" into standalone services (MCP servers) that any MCP-capable AI client (Claude Desktop, Claude Code, VS Code, Cursor and others) can plug into. The principle is the same as in this chapter: tool name + description + JSON Schema parameters → the model requests a call → the server runs it and returns the result. After this chapter, the [official MCP documentation](https://modelcontextprotocol.io/) is easy to follow.
 
-## 开始之前
+## Before you start
 
-环境需要已经启动、模型已下载完，见首页的[安装](../README.md#安装)。qwen2.5:1.5b 支持工具调用，但毕竟很小，多步任务时偶尔会选错工具或参数，这本身也是学习内容。
+The environment must be running and the models downloaded; see [Setup](../README.md#setup) on the home page. qwen2.5:1.5b supports tool calling, but it is very small and sometimes picks the wrong tool or arguments in multi-step tasks. That is part of what there is to learn.

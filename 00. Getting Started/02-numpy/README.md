@@ -1,42 +1,42 @@
-<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+<p align="right"><a href="README_CN.md">中文</a> | <b>English</b></p>
 
-# 00-02 NumPy：数组、向量和矩阵
+# 00-02 NumPy: arrays, vectors and matrices
 
-[⬆ 返回首页](../../README.md) | [00. Getting Started](../README.md)
+[⬆ Home](../../README.md) | [00. Getting Started](../README.md)
 
-**为什么要学**：在 AI 里，一切最后都变成**一串数字（向量）**或**一张数字表（矩阵）**：一个客户是 `[年龄, 收入, 负债]`，一句话是 1024 个数（[04-01](../../04.%20RAG/01-embeddings/README.md)），神经网络的一层就是一次矩阵乘法（[02-02](../../02.%20Deep%20Learning/02-neural-network/README.md)）。NumPy 是 Python 处理这些数字的基础库，PyTorch 的写法和它几乎一样。
+**Why learn it**: in AI, everything ends up as **a list of numbers (a vector)** or **a table of numbers (a matrix)**. A customer is `[age, income, debt]`; a sentence is 1024 numbers ([04-01](../../04.%20RAG/01-embeddings/README.md)); one layer of a neural network is one matrix multiplication ([02-02](../../02.%20Deep%20Learning/02-neural-network/README.md)). NumPy is Python's base library for these numbers, and PyTorch code looks almost the same.
 
-## 文件说明
+## Files
 
-| 文件 | 作用 |
+| File | Purpose |
 |---|---|
-| [main.py](main.py) | 7 个小例子 |
+| [main.py](main.py) | 7 small examples |
 
-## 要记住的 5 件事
+## 5 things to remember
 
-| # | 概念 | 代码 | 为什么重要 |
+| # | Concept | Code | Why it matters |
 |---|---|---|---|
-| 1 | 数组运算作用于**每个元素** | `prices * 1.1` | 不用写循环，又短又快 |
-| 2 | `shape` | `m.shape  # (2, 3)` | AI 代码里一大半报错都是 shape 对不上 |
-| 3 | 向量 = 空间里的一个方向 | `a = np.array([1, 2, 2])` | 相似的东西，向量方向接近 |
-| 4 | 余弦相似度 | `x @ y / (norm(x) * norm(y))` | 1 = 同方向，0 = 无关，-1 = 相反。语义搜索就靠它 |
-| 5 | 矩阵乘法 | `x @ W + b` | 神经网络一层的计算就是这一行 |
+| 1 | Array operations apply to **every element** | `prices * 1.1` | No loops: shorter and faster |
+| 2 | `shape` | `m.shape  # (2, 3)` | Half of all errors in AI code are mismatched shapes |
+| 3 | A vector = a direction in space | `a = np.array([1, 2, 2])` | Similar things have vectors pointing in similar directions |
+| 4 | Cosine similarity | `x @ y / (norm(x) * norm(y))` | 1 = same direction, 0 = unrelated, -1 = opposite. Semantic search is built on this |
+| 5 | Matrix multiplication | `x @ W + b` | One neural-network layer is exactly this line |
 
 ```
-余弦相似度的直觉（二维）：
+Intuition for cosine similarity (2-D):
 
-   b ↗            a 和 b 同方向  -> 1.0
-  a ↗             a 和 c 垂直    -> 0.0
-      c ↖         a 和 -a 相反   -> -1.0
+   b ↗            a and b same direction  -> 1.0
+  a ↗             a and c perpendicular   -> 0.0
+      c ↖         a and -a opposite       -> -1.0
 ```
 
-## 运行步骤
+## How to run
 
 ```powershell
 docker compose exec lab python "00. Getting Started/02-numpy/main.py"
 ```
 
-## 运行结果
+## Output
 
 ```
 1. 数组运算: [11. 22. 33.] | 总和 60.0 | 平均 20.0
@@ -48,12 +48,12 @@ docker compose exec lab python "00. Getting Started/02-numpy/main.py"
 7. 随机数: [ 0.305 -1.04   0.75 ] [1 5 2 1 4]
 ```
 
-怎么读：
+How to read it:
 
-- 第 4 行：b 是 a 的两倍长，但**方向相同**，所以相似度是 1。余弦相似度只看方向，不看长度。
-- 第 5 行：矩阵乘法的规则是 `(1×3) @ (3×2) → (1×2)`，中间的 3 必须相等。神经网络里“输入 3 个特征、输出 2 个数”的一层就是这样。
-- 第 7 行：固定了随机种子 42，所以每次运行“随机数”都一样。AI 实验里经常这么做，方便复现结果。
+- Line 4: b is twice as long as a but points the **same way**, so the similarity is 1. Cosine similarity only looks at direction, not length.
+- Line 5: the rule for matrix multiplication is `(1×3) @ (3×2) → (1×2)`; the inner 3s must match. A neural-network layer with "3 input features, 2 outputs" works exactly like this.
+- Line 7: the random seed is fixed at 42, so the "random" numbers are the same on every run. AI experiments do this all the time so results can be reproduced.
 
-## 想一想
+## Try it
 
-- `np.array([[1, 2], [3, 4]]) @ np.array([[1, 2, 3]])` 会报什么错？为什么？
+- What error does `np.array([[1, 2], [3, 4]]) @ np.array([[1, 2, 3]])` give? Why?

@@ -1,27 +1,27 @@
-<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+<p align="right"><a href="README_CN.md">中文</a> | <b>English</b></p>
 
-# 04-03 RAG QA：基于文档的问答
+# 04-03 RAG QA: answering questions from documents
 
-[⬆ 返回首页](../../README.md) | [04. RAG](../README.md)
+[⬆ Home](../../README.md) | [04. RAG](../README.md)
 
-**场景**：4 份虚构的“示例银行”产品说明。用户问具体问题（利率、费用、到账时间），要求回答准确、注明出处，资料里没有的要直接说没有。同时对比不用 RAG 时模型会怎么回答。
+**Scenario**: 4 fictional "Demo Bank" product descriptions. Users ask specific questions (rates, fees, arrival times); answers must be accurate and cite their source, and anything not in the documents should be stated as such. We also compare what the model says without RAG.
 
 ```
-data/docs/*.md ─► 按 ## 标题切成 17 段 ─► bge-m3 建索引
-问题 ─► 检索最相关的 3 段 ─► 提示词（规则 + 3 段资料 + 问题）─► qwen2.5 ─► 回答 + [来源]
+data/docs/*.md ─► split by ## headings into 17 chunks ─► index with bge-m3
+question ─► retrieve the 3 most relevant chunks ─► prompt (rules + 3 chunks + question) ─► qwen2.5 ─► answer + [source]
 ```
 
-## 文件说明
+## Files
 
-| 文件 | 作用 |
+| File | Purpose |
 |---|---|
-| [rag.py](rag.py) | 约 60 行的完整 RAG：`load_chunks` 切分、`Index` 索引和检索、`answer` 生成。[case 04](../04-rag-evaluation/README.md) 也复用它 |
-| [main.py](main.py) | 5 个问题，分别用 / 不用 RAG 回答 |
-| [data/docs/](data/docs/) | 4 份产品说明（Markdown） |
+| [rag.py](rag.py) | A complete RAG in about 60 lines: `load_chunks` splits, `Index` indexes and retrieves, `answer` generates. [Case 04](../04-rag-evaluation/README.md) reuses it |
+| [main.py](main.py) | 5 questions, each answered with and without RAG |
+| [data/docs/](data/docs/) | 4 product descriptions (Markdown, Chinese) |
 
-## 关键代码
+## Key code
 
-**切分**（chunking）：每个 `## ` 小节一段，并把文档标题和小节标题拼在开头，让每一段**单独拿出来也看得懂**。
+**Chunking**: one chunk per `## ` section, with the document title and section heading prepended so that every chunk **makes sense on its own**.
 
 ```python
 for part in text.split("\n## ")[1:]:
@@ -29,74 +29,78 @@ for part in text.split("\n## ")[1:]:
     chunks.append({"source": f"{path.stem}#{heading}", "text": f"{title} - {heading}\n{body}"})
 ```
 
-**检索 + 生成**：
+**Retrieve + generate**:
 
 ```python
 hits = index.search(question, k=3)
 context = "\n\n".join(f"[{h['source']}]\n{h['text']}" for h in hits)
 chat([{"role": "system", "content": SYSTEM},
-      {"role": "user", "content": f"【参考资料】\n{context}\n\n【问题】{question}"}])
+      {"role": "user", "content": f"【参考资料】\n{context}\n\n【问题】{question}"}])   # [Reference material] ... [Question]
 ```
 
-**提示词里的三条规则**（[rag.py](rag.py) 的 `SYSTEM`）：只根据资料回答；标注 [来源]；资料里没有就说没有，不要编。
+**Three rules in the prompt** (`SYSTEM` in [rag.py](rag.py)): answer only from the material; cite the [source]; if the material doesn't contain the answer, say so and don't make anything up.
 
-## 运行步骤
+## How to run
 
 ```powershell
 docker compose exec lab python "04. RAG/03-rag-qa/main.py"
 ```
 
-## 运行结果
+## Output
 
 ```
 4 份文档切成了 17 个 chunk
 
 ❓ 12 个月定期存款的利率是多少？
   不用 RAG：示例银行的12个月定期存款利率通常在0.75%到1.25%之间，具体取决于银行和所在国家/地区的政策。
-  检索到：定期存款#存期和利率(0.72), 定期存款#提前支取(0.65), 个人贷款#利率和费用(0.62)
-  用 RAG ：12 月份的促销年利率为：2.60%。[来源] 示例银行 定期存款产品说明（2026 年 12 月版）
+  检索到：fixed-deposit#存期和利率(0.72), fixed-deposit#提前支取(0.65), personal-loan#利率和费用(0.62)
+  用 RAG ：示例银行新币定期存款提供 3 个月、6 个月、12 个月和 24 个月四种存期。其中，12 月份的促销年利率为 2.60%。
+
+[来源] fixed-deposit#存期和利率
 
 ❓ 信用卡最低还款额怎么算？
   不用 RAG：信用卡的最低还款额通常是根据你上期账单未还部分的一定比例来计算，具体比例和金额会因银行而异。
-  检索到：信用卡#账单与还款(0.72), 信用卡#积分与返现(0.61), 个人贷款#额度和期限(0.59)
+  检索到：credit-card#账单与还款(0.72), credit-card#积分与返现(0.61), personal-loan#额度和期限(0.59)
   用 RAG ：示例银行 白金信用卡说明 - 账单与还款
 
 最低还款额为账单金额的 3% 或 50 新币，取较高者。
 
 ❓ 我下午 4 点在 app 上汇款到马来西亚，什么时候到账？
   不用 RAG：通常情况下，从中国通过手机应用向马来西亚的银行账户转账大约需要1-2个工作日才能到账。……
-  检索到：跨境汇款#到账时间(0.79), 信用卡#账单与还款(0.59), 跨境汇款#费用(0.58)
-  用 RAG ：通常情况下，汇往马来西亚的款项会在下一个工作日到账。
+  检索到：cross-border-remittance#到账时间(0.79), credit-card#账单与还款(0.59), cross-border-remittance#费用(0.58)
+  用 RAG ：通常情况下，通过手机银行汇款到马来西亚的款项大约需要 1 个工作日。[来源] 示例银行 跨境汇款服务 - 到账时间
 
 ❓ 个人贷款可以部分提前还款吗？
   不用 RAG：是的，个人贷款可以部分提前还款。
-  检索到：个人贷款#提前还款(0.84), 定期存款#提前支取(0.68), 信用卡#账单与还款(0.63)
+  检索到：personal-loan#提前还款(0.84), fixed-deposit#提前支取(0.68), credit-card#账单与还款(0.63)
   用 RAG ：抱歉，资料中没有这个信息，请联系客服 1800-000-0000。
 
 ❓ 你们银行有没有黄金投资账户？
   不用 RAG：我目前没有具体关于黄金投资账户的信息，建议直接咨询您的银行客服获取最准确的解答。
-  检索到：定期存款#存期和利率(0.51), 信用卡#挂失(0.51), 定期存款#到期处理(0.48)
+  检索到：fixed-deposit#存期和利率(0.51), credit-card#挂失(0.51), fixed-deposit#到期处理(0.48)
   用 RAG ：抱歉，资料中没有这个信息，请联系客服 1800-000-0000。
 ```
 
-## 怎么读：好的、坏的都很典型
+(不用 RAG = without RAG; 检索到 = retrieved (with similarity scores); 用 RAG = with RAG. The questions are summarised in the table below.)
 
-| 问题 | 不用 RAG | 用 RAG | 说明 |
+## How to read it: both the good and the bad are typical
+
+| Question | Without RAG | With RAG | Notes |
 |---|---|---|---|
-| 12 个月定存利率 | ❌ 编了一个 0.75%~1.25% | ✅ 2.60%，带来源 | **幻觉**：模型不知道却说得很像真的。RAG 解决了它 |
-| 最低还款额 | 泛泛而谈 | ✅ 内容对，但没按格式标来源，而是把资料标题抄了出来 | 小模型对格式要求遵守不稳定 |
-| 下午 4 点汇款到马来西亚 | 泛泛而谈 | ⚠️ 答“下一个工作日到账” | 资料说 3 点后按下一个工作日**处理**，再加 1 个工作日到账。需要两步推理，小模型只做了一步 |
-| 能否部分提前还款 | ❌ 编了一个“可以” | ❌ 检索**是对的**（0.84），模型却说资料里没有 | 原文明确写了“不支持部分提前还款”。问题出在生成，不在检索 |
-| 黄金投资账户 | 说不知道 | ✅ 拒答 | 检索分数都只有 0.5 左右，资料里确实没有 |
+| 12-month fixed-deposit rate | ❌ Invented 0.75%–1.25% | ✅ 2.60%, with source | **Hallucination**: the model didn't know but sounded convincing. RAG fixed it |
+| How the credit-card minimum payment is calculated | Generic answer | ✅ Content correct ("3% of the statement or SGD 50, whichever is higher"), but no source tag in the requested format; it copied the document title instead | Small models follow format rules inconsistently |
+| Remit to Malaysia at 4 pm, when does it arrive? | Generic answer | ⚠️ "About 1 working day" | The document says transfers after 3 pm are **processed** the next working day, then take 1 working day to arrive. That needs two reasoning steps; the small model did one |
+| Can a personal loan be partly prepaid? | ❌ Invented "yes" | ❌ Retrieval was **correct** (0.84), but the model said it's not in the material | The document explicitly says "partial prepayment is not supported". The problem is generation, not retrieval |
+| Is there a gold investment account? | Says it doesn't know | ✅ Refuses | All retrieval scores are only about 0.5; the documents really don't cover it |
 
-学到的东西：
+Lessons:
 
-1. **RAG 主要解决“不知道就编”**：第 1 题效果立竿见影。
-2. **RAG 出错要分两段查**：先看检索到的段落对不对（检索问题），再看模型有没有用好这些段落（生成问题）。第 4 题检索完全正确，错在生成。所以程序里**一定要把检索结果打印 / 记录下来**。
-3. **小模型的阅读理解和推理有限**。换成大模型，第 2~4 题基本都能答对。可以按首页的[换成云端模型](../../README.md#换成云端模型可选)试试。
-4. **“说不知道”需要专门设计**：提示词里写明拒答的方式；还可以在程序里加一条：最高检索分数低于某个阈值时，不调用模型、直接拒答。
+1. **RAG mainly solves "making things up when it doesn't know"**: question 1 shows an instant improvement.
+2. **When RAG is wrong, check the two halves separately**: first whether the retrieved chunks are right (a retrieval problem), then whether the model used them well (a generation problem). In question 4 retrieval was perfect and generation failed. So **always print / log the retrieval results** in your program.
+3. **Small models have limited reading comprehension and reasoning.** With a large model, questions 2–4 are basically all answered correctly. Try it via [Using a cloud model](../../README.md#using-a-cloud-model-optional) on the home page.
+4. **"Saying I don't know" needs deliberate design**: specify the refusal wording in the prompt; you can also add a rule in code: if the top retrieval score is below a threshold, refuse directly without calling the model.
 
-## 想一想
+## Try it
 
-- 把 `k=3` 改成 `k=1`，第 3 题会怎样？改成 `k=6` 呢？资料越多一定越好吗？
-- 第 4 题：把 SYSTEM 里的拒答规则放宽或改写，能让模型答对吗？会不会让第 5 题开始乱编？
+- Change `k=3` to `k=1`. What happens to question 3? And `k=6`? Is more material always better?
+- Question 4: relax or reword the refusal rule in SYSTEM. Can you get the model to answer correctly? Does question 5 then start making things up?

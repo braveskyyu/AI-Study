@@ -1,16 +1,16 @@
-{"question": "24 个月定期的年利率是多少？", "source": "定期存款#存期和利率", "must_contain": "2.45"}
-{"question": "定存起存金额是多少？", "source": "定期存款#存期和利率", "must_contain": "5,000"}
-{"question": "定期存款提前取出要付多少手续费？", "source": "定期存款#提前支取", "must_contain": "30"}
-{"question": "定存到期后默认怎么处理？", "source": "定期存款#到期处理", "must_contain": "自动续存"}
-{"question": "存款保险最多保多少钱？", "source": "定期存款#存款保险", "must_contain": "100,000"}
-{"question": "白金卡年费多少钱？", "source": "信用卡#年费", "must_contain": "196.20"}
-{"question": "信用卡逾期还款罚多少？", "source": "信用卡#账单与还款", "must_contain": "100"}
-{"question": "在本地餐厅刷卡每月最多返现多少？", "source": "信用卡#积分与返现", "must_contain": "60"}
-{"question": "卡被偷了补一张卡要多少钱？", "source": "信用卡#挂失", "must_contain": "25"}
-{"question": "在柜台汇款手续费是多少？", "source": "跨境汇款#费用", "must_contain": "20"}
-{"question": "手机银行每天最多能往国外汇多少？", "source": "跨境汇款#限额", "must_contain": "5,000"}
-{"question": "汇款需要提供对方的什么银行代码？", "source": "跨境汇款#需要的信息", "must_contain": "SWIFT"}
-{"question": "外国人申请个人贷款年收入要多少？", "source": "个人贷款#申请条件", "must_contain": "40,000"}
-{"question": "个人贷款最多能借多少？", "source": "个人贷款#额度和期限", "must_contain": "200,000"}
-{"question": "个人贷款手续费怎么收？", "source": "个人贷款#利率和费用", "must_contain": "1%"}
-{"question": "提前还清贷款要提前多少天通知？", "source": "个人贷款#提前还款", "must_contain": "30"}
+{"question": "24 个月定期的年利率是多少？", "source": "fixed-deposit#存期和利率", "must_contain": "2.45"}
+{"question": "定存起存金额是多少？", "source": "fixed-deposit#存期和利率", "must_contain": "5,000"}
+{"question": "定期存款提前取出要付多少手续费？", "source": "fixed-deposit#提前支取", "must_contain": "30"}
+{"question": "定存到期后默认怎么处理？", "source": "fixed-deposit#到期处理", "must_contain": "自动续存"}
+{"question": "存款保险最多保多少钱？", "source": "fixed-deposit#存款保险", "must_contain": "100,000"}
+{"question": "白金卡年费多少钱？", "source": "credit-card#年费", "must_contain": "196.20"}
+{"question": "信用卡逾期还款罚多少？", "source": "credit-card#账单与还款", "must_contain": "100"}
+{"question": "在本地餐厅刷卡每月最多返现多少？", "source": "credit-card#积分与返现", "must_contain": "60"}
+{"question": "卡被偷了补一张卡要多少钱？", "source": "credit-card#挂失", "must_contain": "25"}
+{"question": "在柜台汇款手续费是多少？", "source": "cross-border-remittance#费用", "must_contain": "20"}
+{"question": "手机银行每天最多能往国外汇多少？", "source": "cross-border-remittance#限额", "must_contain": "5,000"}
+{"question": "汇款需要提供对方的什么银行代码？", "source": "cross-border-remittance#需要的信息", "must_contain": "SWIFT"}
+{"question": "外国人申请个人贷款年收入要多少？", "source": "personal-loan#申请条件", "must_contain": "40,000"}
+{"question": "个人贷款最多能借多少？", "source": "personal-loan#额度和期限", "must_contain": "200,000"}
+{"question": "个人贷款手续费怎么收？", "source": "personal-loan#利率和费用", "must_contain": "1%"}
+{"question": "提前还清贷款要提前多少天通知？", "source": "personal-loan#提前还款", "must_contain": "30"}

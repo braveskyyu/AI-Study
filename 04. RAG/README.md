@@ -1,44 +1,46 @@
-<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+<p align="right"><a href="README_CN.md">中文</a> | <b>English</b></p>
 
-# 04. RAG（检索增强生成）
+# 04. RAG (Retrieval-Augmented Generation)
 
-[⬆ 返回首页](../README.md)
+[⬆ Home](../README.md)
 
-大模型只知道训练时见过的公开资料，不知道你公司的产品手册、你自己的笔记、昨天刚发布的新政策。直接问，它要么说不知道，要么**一本正经地编一个**。
+A large model only knows the public material it saw during training. It doesn't know your company's product manuals, your own notes, or the policy published yesterday. Ask it directly and it either says it doesn't know or **confidently makes something up**.
 
-**RAG（Retrieval-Augmented Generation）** 的思路很简单：先从你的资料里**找出**和问题相关的几段，**放进提示词**，再让模型**只根据这些资料**回答。
+The idea behind **RAG (Retrieval-Augmented Generation)** is simple: first **find** the few passages in your material related to the question, **put them in the prompt**, and have the model answer **only from those passages**.
 
 ```
-                         ┌─────────── 离线：建索引 ───────────┐
-你的文档 ─► 切成小段（chunk）─► embedding 模型 ─► 向量 ─► 向量索引
-                                                              │
-用户问题 ─► embedding 模型 ─► 向量 ─► 找最相似的 k 段 ◄─────────┘
-                                         │
-                       提示词 = 规则 + 这 k 段资料 + 问题 ─► LLM ─► 带来源的回答
+                         ┌──────────── offline: build the index ────────────┐
+your documents ─► split into chunks ─► embedding model ─► vectors ─► vector index
+                                                                        │
+user question ─► embedding model ─► vector ─► find the k most similar ◄─┘
+                                                   │
+                     prompt = rules + those k chunks + question ─► LLM ─► answer with sources
 ```
 
-## 4 个 case
+> The documents, questions and program output are in Chinese. The READMEs show that real output and explain what it means.
 
-| # | 文件夹 | 学什么 |
+## 4 cases
+
+| # | Folder | What you learn |
 |---|---|---|
-| 1 | [01-embeddings](01-embeddings/README.md) | embedding 是什么；余弦相似度；同义、跨语言 |
-| 2 | [02-semantic-search](02-semantic-search/README.md) | 关键词搜索 vs 向量搜索 |
-| 3 | [03-rag-qa](03-rag-qa/README.md) | 完整的 RAG：切分、索引、检索、生成、引用来源、拒答 |
-| 4 | [04-rag-evaluation](04-rag-evaluation/README.md) | 用标注问题集评测检索（Hit@k）和最终答案；对比两种切分方式 |
+| 1 | [01-embeddings](01-embeddings/README.md) | What an embedding is; cosine similarity; synonyms and cross-language matching |
+| 2 | [02-semantic-search](02-semantic-search/README.md) | Keyword search vs vector search |
+| 3 | [03-rag-qa](03-rag-qa/README.md) | Full RAG: chunking, indexing, retrieval, generation, citing sources, refusing to answer |
+| 4 | [04-rag-evaluation](04-rag-evaluation/README.md) | Evaluating retrieval (Hit@k) and final answers on a labelled question set; comparing two chunking strategies |
 
-## 用到的模型
+## Models used
 
-| 用途 | 模型 | 说明 |
+| Purpose | Model | Notes |
 |---|---|---|
-| Embedding | **bge-m3**（智源 BAAI，约 1.2 GB） | 多语言，中英文都好，输出 1024 维向量 |
-| 生成答案 | qwen2.5:1.5b | 和第 3 章一样 |
+| Embeddings | **bge-m3** (BAAI, about 1.2 GB) | Multilingual, good at both Chinese and English, outputs 1024-dimensional vectors |
+| Answer generation | qwen2.5:1.5b | Same as chapter 3 |
 
-## 资料从哪来
+## Where the documents come from
 
-case 03、04 用的是 [03-rag-qa/data/docs/](03-rag-qa/data/docs/) 下 4 份虚构的“示例银行”产品说明（定期存款、信用卡、跨境汇款、个人贷款）。**特意用虚构的内容**：模型训练时不可能见过，答对了只能是因为 RAG 检索到了资料。
+Cases 03 and 04 use 4 fictional "Demo Bank" (示例银行) product descriptions in [03-rag-qa/data/docs/](03-rag-qa/data/docs/): fixed deposits, credit card, cross-border remittance, personal loans. **The content is deliberately fictional**: the model can't have seen it during training, so a correct answer can only come from RAG retrieving the documents.
 
-想换成你自己的资料，把 Markdown 文件放进那个文件夹即可（切分规则是按 `## ` 二级标题切，见 [rag.py](03-rag-qa/rag.py)）。
+To use your own material, put Markdown files in that folder (the chunking rule splits on `## ` second-level headings; see [rag.py](03-rag-qa/rag.py)).
 
-## 开始之前
+## Before you start
 
-环境需要已经启动、模型已下载完，见首页的[安装](../README.md#安装)。
+The environment must be running and the models downloaded; see [Setup](../README.md#setup) on the home page.

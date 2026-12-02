@@ -1,91 +1,97 @@
-<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+<p align="right"><a href="README_CN.md">中文</a> | <b>English</b></p>
 
-# AI 动手学习示例：从机器学习到大模型 Agent
+# Hands-On AI Examples: From Machine Learning to LLM Agents
 
-一组可以动手运行的 AI 示例，**从零开始**，一路走到大模型应用（RAG、Agent）。每个示例都附带测试数据、带注释的代码，以及一份写明运行命令和**真实运行结果**的 README。
+A set of runnable AI examples that start **from zero** and go all the way to LLM applications (RAG and Agents). Every example comes with test data, commented code, and a README with the exact commands and the **real output** they produce.
+
+> **Language note:** every chapter and case README has an English version (`README.md`, linked below). The learning roadmap and the glossary are in Chinese only. Code, comments and commands are in English; the programs' prompts and printed output are in Chinese, and each README explains the output in English.
 
 ```
-00 起步 ─► 01 机器学习 ─► 02 深度学习 ─► 03 大模型基础 ─► 04 RAG ─► 05 Agent
-（Python）  （scikit-learn）  （PyTorch）     （调用 LLM）    （读你的文档）（调用工具）
+00 Start ─► 01 Machine Learning ─► 02 Deep Learning ─► 03 LLM Basics ─► 04 RAG ─► 05 Agents
+(Python)     (scikit-learn)          (PyTorch)           (calling LLMs)   (your docs) (tools)
 ```
 
-本项目是独立的：一条 `docker compose` 命令就能启动所有需要的组件，包括一个在本机 CPU 上运行的大模型，**不需要 GPU、不需要 API key、不花钱**。
+The project is self-contained: one `docker compose` command starts everything it needs, including an LLM that runs on your own CPU. **No GPU, no API key, no cost.**
 
-## 从哪里开始
+## Where to start
 
-| 文档 | 作用 |
+| Document | What it is |
 |---|---|
-| **[AI 学习路线](AI_学习路线.md)** | **先看这个。** 12 周从零开始的学习计划：每个阶段看什么、做哪些 case、怎么自测 |
-| [AI 术语表](AI_术语表.md) | 遇到看不懂的名词就查，每个词都链接到第一次用到它的 case |
-| 本页 | 环境安装、所有 case 的目录 |
+| **[AI learning roadmap](LEARNING_ROADMAP.md)** (Chinese) | **Read this first.** A 12-week plan from zero: what to watch, which cases to run, and how to check yourself at each stage |
+| [AI glossary](GLOSSARY.md) (Chinese) | Look up any term you don't know; each term links to the case where it first appears |
+| This page | Environment setup and the list of all cases |
 
-建议**按章节顺序**学，每一章都用到前一章的概念。
+Work through the chapters **in order**: each one builds on the concepts of the previous one.
 
-## AI 是什么：几个词的关系
+## What is AI: how the terms relate
 
 ```
-人工智能 AI
-└── 机器学习 Machine Learning：从数据中学规律，而不是人写规则          ← 第 1 章
-    └── 深度学习 Deep Learning：用多层神经网络来学                    ← 第 2 章
-        └── 大语言模型 LLM：在海量文本上训练的超大神经网络（Transformer） ← 第 3 章
-            └── LLM 应用：RAG（给模型资料）、Agent（让模型用工具）       ← 第 4、5 章
+Artificial Intelligence (AI)
+└── Machine Learning: learn patterns from data instead of writing rules by hand   ← Chapter 1
+    └── Deep Learning: learn with multi-layer neural networks                     ← Chapter 2
+        └── Large Language Models (LLMs): huge neural networks (Transformers)
+            trained on massive amounts of text                                    ← Chapter 3
+            └── LLM applications: RAG (give the model your documents),
+                Agents (let the model use tools)                                  ← Chapters 4, 5
 ```
 
-| 层次 | 你在做什么 | 典型工具 | 本项目 |
+| Layer | What you do | Typical tools | In this project |
 |---|---|---|---|
-| 基础工具 | 写 Python、处理数字和表格 | Python、NumPy、pandas | [00](00.%20Getting%20Started/README.md) |
-| 机器学习 | 准备数据、选模型、训练、评估 | scikit-learn、XGBoost | [01](01.%20Machine%20Learning/README.md) |
-| 深度学习 | 设计网络、训练、调参 | PyTorch | [02](02.%20Deep%20Learning/README.md) |
-| 大模型应用 | **不训练模型**，而是调用现成的大模型 API，写提示词、接数据、接工具 | OpenAI 兼容 API、Ollama、各家 SDK | [03](03.%20LLM%20Basics/README.md)、[04](04.%20RAG/README.md)、[05](05.%20Agents/README.md) |
+| Foundations | Write Python, work with numbers and tables | Python, NumPy, pandas | [00](00.%20Getting%20Started/README.md) |
+| Machine learning | Prepare data, choose a model, train, evaluate | scikit-learn, XGBoost | [01](01.%20Machine%20Learning/README.md) |
+| Deep learning | Design networks, train, tune | PyTorch | [02](02.%20Deep%20Learning/README.md) |
+| LLM applications | **No training.** Call an existing LLM through an API; write prompts, connect data and tools | OpenAI-compatible APIs, Ollama, vendor SDKs | [03](03.%20LLM%20Basics/README.md), [04](04.%20RAG/README.md), [05](05.%20Agents/README.md) |
 
-现在大部分开发者接触 AI 的方式是第三层。但前两层的概念（训练/测试、过拟合、评估指标、向量和相似度）在第三层随处可见，所以本项目从头讲起。
+Today most developers meet AI at the third layer. But the ideas from the first two layers (train/test splits, overfitting, evaluation metrics, vectors and similarity) show up everywhere in the third, so this project starts from the beginning.
 
-### 一次 LLM 调用长什么样
+### What an LLM call looks like
 
 ```python
 from openai import OpenAI
-client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")   # 本机的 Ollama
+client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")   # local Ollama
 
 resp = client.chat.completions.create(
     model="qwen2.5:1.5b",
-    messages=[{"role": "system", "content": "你是理财助手，回答不超过两句话。"},
-              {"role": "user", "content": "定期存款和活期存款有什么区别？"}],
+    messages=[{"role": "system", "content": "You are a personal finance assistant. Answer in at most two sentences."},
+              {"role": "user", "content": "What is the difference between a fixed deposit and a savings account?"}],
 )
 print(resp.choices[0].message.content)
 ```
 
-第 3~5 章所有的东西，都是在这几行的基础上加东西：加更好的提示词、加检索到的资料（RAG）、加工具（Agent）、加校验和评测。
+Everything in chapters 3–5 builds on these few lines: better prompts, retrieved documents (RAG), tools (Agents), plus validation and evaluation.
 
-## 安装
+## Setup
 
-### 前提条件
+### Prerequisites
 
-- **Docker Desktop**（带 Docker Compose v2）
-- 给 Docker 分配**至少 4 GB 内存**（Docker Desktop → Settings → Resources）
-- 大约 **10 GB 磁盘空间**：Ollama 镜像约 6 GB、Python 镜像约 2 GB、两个模型约 2.2 GB
-- 可选：一个能渲染 Markdown 的工具来读 README，比如 **VS Code**（自带预览）、Typora、Obsidian
+- **Docker Desktop** (with Docker Compose v2)
+- **At least 4 GB of memory** for Docker (Docker Desktop → Settings → Resources)
+- About **10 GB of disk space**: Ollama image ~6 GB, Python image ~2 GB, two models ~2.2 GB
+- Optional: a Markdown viewer for the READMEs, e.g. **VS Code** (built-in preview), Typora, Obsidian
 
-所有命令都在**本文件夹**（包含 `docker-compose.yml` 的目录）执行。命令按 **Windows PowerShell** 编写，在 macOS / Linux 的终端里同样可以直接运行。
+Run all commands from **this folder** (the one containing `docker-compose.yml`). The commands are written for **Windows PowerShell** and work as-is in a macOS / Linux terminal.
 
-### 启动环境
+### Start the environment
 
 ```powershell
 docker compose up -d --build
 ```
 
-第一次启动要做三件事，需要 10~20 分钟（取决于网速）：
+The first start does three things and takes 10–20 minutes depending on your network:
 
-1. 构建 `lab` 镜像（Python 3.12 + numpy、pandas、scikit-learn、PyTorch CPU 版、openai）
-2. 下载 Ollama 镜像
-3. `ollama-init` 容器下载两个模型：对话模型 `qwen2.5:1.5b`（约 1 GB）和 embedding 模型 `bge-m3`（约 1.2 GB）
+1. Builds the `lab` image (Python 3.12 + numpy, pandas, scikit-learn, PyTorch CPU, openai)
+2. Downloads the Ollama image
+3. The `ollama-init` container downloads two models: the chat model `qwen2.5:1.5b` (~1 GB) and the embedding model `bge-m3` (~1.2 GB)
 
-### 确认环境正常
+You only need this command the first time. Afterwards use `docker compose stop` / `docker compose start`.
+
+### Check that it works
 
 ```powershell
 docker compose ps -a
 ```
 
-应该看到 `ollama`、`lab` 在运行，`ollama-init` 是 `Exited (0)`。再确认两个模型都下载好了：
+`ollama` and `lab` should be running, and `ollama-init` should show `Exited (0)`. Then check that both models are downloaded:
 
 ```powershell
 docker exec ollama ollama list
@@ -97,105 +103,105 @@ bge-m3:latest    790764642607    1.2 GB    ...
 qwen2.5:1.5b     65ec06548149    986 MB    ...
 ```
 
-> 只做第 0~2 章的话，不需要等模型下载完。
+> Chapters 0–2 don't need the models, so you can start on them while the download finishes.
 
-### 停止或删除环境
+### Stop or remove the environment
 
-停止容器（模型保留）：
+Stop the containers (models are kept):
 
 ```powershell
 docker compose stop
 ```
 
-删除容器**和下载的模型**：
+Remove the containers **and the downloaded models**:
 
 ```powershell
 docker compose down -v
 ```
 
-### 各个容器的作用
+### What each container does
 
-| 容器 | 用途 |
+| Container | Purpose |
 |---|---|
-| `ollama` | 在本机运行大模型，提供 OpenAI 兼容 API。容器内地址 `http://ollama:11434/v1`，本机 `http://localhost:11434/v1` |
-| `ollama-init` | 一次性任务：下载模型后退出 |
-| `lab` | Python 环境，本文件夹挂载在 `/labs`，所有 case 都在这里运行 |
+| `ollama` | Runs the LLMs locally behind an OpenAI-compatible API. Inside Docker: `http://ollama:11434/v1`; from your machine: `http://localhost:11434/v1` |
+| `ollama-init` | One-off job: downloads the models, then exits |
+| `lab` | Python environment. This folder is mounted at `/labs`; every case runs here |
 
-## 包含哪些示例
+## The examples
 
-| 章节 | 学什么 |
+| Chapter | What you learn |
 |---|---|
-| [00 – Getting Started](00.%20Getting%20Started/README.md) | 够用的 Python、NumPy、pandas；什么是“从数据中学习” |
-| [01 – Machine Learning](01.%20Machine%20Learning/README.md) | 回归、分类、不平衡数据、聚类；训练集/测试集和评估指标 |
-| [02 – Deep Learning](02.%20Deep%20Learning/README.md) | 梯度下降、神经网络、过拟合 |
-| [03 – LLM Basics](03.%20LLM%20Basics/README.md) | 调用大模型、token 与上下文、提示词工程、结构化输出 |
-| [04 – RAG](04.%20RAG/README.md) | embedding、语义搜索、基于文档的问答、RAG 评测 |
-| [05 – Agents](05.%20Agents/README.md) | 工具调用、Agent 循环与人工确认、提示词注入 |
+| [00 – Getting Started](00.%20Getting%20Started/README.md) | Just enough Python, NumPy and pandas; what "learning from data" means |
+| [01 – Machine Learning](01.%20Machine%20Learning/README.md) | Regression, classification, imbalanced data, clustering; train/test splits and evaluation metrics |
+| [02 – Deep Learning](02.%20Deep%20Learning/README.md) | Gradient descent, neural networks, overfitting |
+| [03 – LLM Basics](03.%20LLM%20Basics/README.md) | Calling an LLM, tokens and context, prompt engineering, structured output |
+| [04 – RAG](04.%20RAG/README.md) | Embeddings, semantic search, question answering over documents, evaluating RAG |
+| [05 – Agents](05.%20Agents/README.md) | Tool calling, the agent loop with human confirmation, prompt injection |
 
 **00 – Getting Started**
 
-| Case | 学什么 |
+| Case | What you learn |
 |---|---|
-| [01 – Python](00.%20Getting%20Started/01-python/README.md) | 够用的语法；和 Java 对照 |
-| [02 – NumPy](00.%20Getting%20Started/02-numpy/README.md) | 数组、向量、余弦相似度、矩阵乘法 |
-| [03 – pandas](00.%20Getting%20Started/03-pandas/README.md) | 读 CSV、筛选、分组汇总；和 SQL 对照 |
-| [04 – 人写规则 vs 从数据中学](00.%20Getting%20Started/04-rules-vs-learning/README.md) | **第一课**：数据、模型、参数、训练、评估 |
+| [01 – Python](00.%20Getting%20Started/01-python/README.md) | Just enough syntax, compared with Java |
+| [02 – NumPy](00.%20Getting%20Started/02-numpy/README.md) | Arrays, vectors, cosine similarity, matrix multiplication |
+| [03 – pandas](00.%20Getting%20Started/03-pandas/README.md) | Reading CSV, filtering, group-by; compared with SQL |
+| [04 – Rules vs learning](00.%20Getting%20Started/04-rules-vs-learning/README.md) | **Lesson one**: data, model, parameters, training, evaluation |
 
 **01 – Machine Learning**
 
-| Case | 学什么 |
+| Case | What you learn |
 |---|---|
-| [01 – 线性回归](01.%20Machine%20Learning/01-linear-regression/README.md) | 特征和标签、训练集/测试集、权重、MAE 和 R² |
-| [02 – 分类](01.%20Machine%20Learning/02-classification/README.md) | 逻辑回归 vs 决策树、混淆矩阵、精确率/召回率 |
-| [03 – 不平衡数据](01.%20Machine%20Learning/03-imbalanced-fraud/README.md) | 99% 准确率的陷阱、`class_weight`、调阈值 |
-| [04 – 聚类](01.%20Machine%20Learning/04-clustering/README.md) | 无监督学习、特征缩放、选 k |
+| [01 – Linear regression](01.%20Machine%20Learning/01-linear-regression/README.md) | Features and labels, train/test split, weights, MAE and R² |
+| [02 – Classification](01.%20Machine%20Learning/02-classification/README.md) | Logistic regression vs decision tree, confusion matrix, precision/recall |
+| [03 – Imbalanced data](01.%20Machine%20Learning/03-imbalanced-fraud/README.md) | The 99%-accuracy trap, `class_weight`, choosing a threshold |
+| [04 – Clustering](01.%20Machine%20Learning/04-clustering/README.md) | Unsupervised learning, feature scaling, choosing k |
 
 **02 – Deep Learning**
 
-| Case | 学什么 |
+| Case | What you learn |
 |---|---|
-| [01 – 梯度下降](02.%20Deep%20Learning/01-gradient-descent/README.md) | loss、梯度、学习率；手写 vs PyTorch；训练循环的 4 行骨架 |
-| [02 – 神经网络](02.%20Deep%20Learning/02-neural-network/README.md) | 多层网络、ReLU、Adam、和逻辑回归对比 |
-| [03 – 过拟合](02.%20Deep%20Learning/03-overfitting/README.md) | train vs val loss、Dropout、weight decay、early stopping |
+| [01 – Gradient descent](02.%20Deep%20Learning/01-gradient-descent/README.md) | Loss, gradients, learning rate; by hand vs PyTorch; the 4-line training loop |
+| [02 – Neural network](02.%20Deep%20Learning/02-neural-network/README.md) | Multi-layer networks, ReLU, Adam, comparison with logistic regression |
+| [03 – Overfitting](02.%20Deep%20Learning/03-overfitting/README.md) | Train vs validation loss, dropout, weight decay, early stopping |
 
 **03 – LLM Basics**
 
-| Case | 学什么 |
+| Case | What you learn |
 |---|---|
-| [01 – 第一次调用](03.%20LLM%20Basics/01-first-chat/README.md) | messages 和角色、system prompt、temperature、流式输出 |
-| [02 – Token 与上下文](03.%20LLM%20Basics/02-tokens-and-context/README.md) | token 是什么、模型没有记忆、上下文窗口 |
-| [03 – 提示词工程](03.%20LLM%20Basics/03-prompt-engineering/README.md) | 模糊 vs 清晰 vs few-shot，用标注数据量化对比 |
-| [04 – 结构化输出](03.%20LLM%20Basics/04-structured-output/README.md) | 从文本抽取 JSON、JSON Schema、Pydantic 校验 |
+| [01 – First chat](03.%20LLM%20Basics/01-first-chat/README.md) | Messages and roles, system prompt, temperature, streaming |
+| [02 – Tokens and context](03.%20LLM%20Basics/02-tokens-and-context/README.md) | What tokens are, why the model has no memory, the context window |
+| [03 – Prompt engineering](03.%20LLM%20Basics/03-prompt-engineering/README.md) | Vague vs clear vs few-shot prompts, measured on labelled data |
+| [04 – Structured output](03.%20LLM%20Basics/04-structured-output/README.md) | Extracting JSON from text, JSON Schema, Pydantic validation |
 
 **04 – RAG**
 
-| Case | 学什么 |
+| Case | What you learn |
 |---|---|
-| [01 – Embedding](04.%20RAG/01-embeddings/README.md) | 文本变向量、余弦相似度、跨语言 |
-| [02 – 语义搜索](04.%20RAG/02-semantic-search/README.md) | 关键词搜索 vs 向量搜索 |
-| [03 – RAG 问答](04.%20RAG/03-rag-qa/README.md) | 切分 → 索引 → 检索 → 生成；引用来源；不知道就说不知道 |
-| [04 – RAG 评测](04.%20RAG/04-rag-evaluation/README.md) | Hit@k、端到端正确率、对比两种切分方式 |
+| [01 – Embeddings](04.%20RAG/01-embeddings/README.md) | Text to vectors, cosine similarity, cross-language matching |
+| [02 – Semantic search](04.%20RAG/02-semantic-search/README.md) | Keyword search vs vector search |
+| [03 – RAG QA](04.%20RAG/03-rag-qa/README.md) | Chunk → index → retrieve → generate; citing sources; saying "I don't know" |
+| [04 – RAG evaluation](04.%20RAG/04-rag-evaluation/README.md) | Hit@k, end-to-end accuracy, comparing two chunking strategies |
 
 **05 – Agents**
 
-| Case | 学什么 |
+| Case | What you learn |
 |---|---|
-| [01 – 工具调用](05.%20Agents/01-tool-calling/README.md) | 模型不执行代码，而是请你的程序调用函数 |
-| [02 – Agent 循环](05.%20Agents/02-agent-loop/README.md) | 多步调用、步数上限、危险操作需要人工确认 |
-| [03 – 提示词注入](05.%20Agents/03-prompt-injection/README.md) | 外部数据里藏着指令；真正的防护在程序里 |
+| [01 – Tool calling](05.%20Agents/01-tool-calling/README.md) | The model doesn't run code; it asks your program to call a function |
+| [02 – Agent loop](05.%20Agents/02-agent-loop/README.md) | Multi-step calls, a step limit, human confirmation for risky actions |
+| [03 – Prompt injection](05.%20Agents/03-prompt-injection/README.md) | Instructions hidden in external data; the real defence lives in your code |
 
-## 目录结构
+## Folder structure
 
 ```
 AI/
-├── README.md                 # 本文件
-├── README_EN.md              # 本文件的英文版
-├── AI_学习路线.md             # 12 周从零开始的学习计划
-├── AI_术语表.md               # 名词解释
+├── README.md                 # This file
+├── README_CN.md              # This file in Chinese
+├── LEARNING_ROADMAP.md       # 12-week learning roadmap from zero (Chinese)
+├── GLOSSARY.md               # Glossary (Chinese)
 ├── docker-compose.yml        # Ollama + Python lab
-├── docker/lab/               # lab 镜像的 Dockerfile 和 requirements.txt
-├── common/llm.py             # 第 3~5 章共用的 LLM 客户端（chat、embed）
-├── tools/generate_data.py    # 生成第 1、2 章的模拟数据
+├── docker/lab/               # Dockerfile and requirements.txt for the lab image
+├── common/llm.py             # LLM client shared by chapters 3–5 (chat, embed)
+├── tools/generate_data.py    # Generates the synthetic data for chapters 1 and 2
 ├── 00. Getting Started/
 ├── 01. Machine Learning/
 ├── 02. Deep Learning/
@@ -204,17 +210,17 @@ AI/
 └── 05. Agents/
 ```
 
-每个 case 文件夹里有 `main.py`（代码）、`data/`（测试数据，如果需要）和它的中文 README（`README.md`）、英文 README（`README_EN.md`）。
+Each case folder contains `main.py` (the code), `data/` (test data, where needed) and its README in Chinese (`README_CN.md`) and English (`README.md`).
 
-## 每个示例的运行方式
+## How to run a case
 
-所有 case 的运行方式都一样：在 `lab` 容器里运行它的 `main.py`。
+Every case runs the same way: execute its `main.py` in the `lab` container.
 
 ```powershell
 docker compose exec lab python "01. Machine Learning/01-linear-regression/main.py"
 ```
 
-想自己试代码，可以打开容器里的 Python 交互环境（`common/` 已经在 `PYTHONPATH` 里）：
+To experiment, open a Python shell in the container (`common/` is already on `PYTHONPATH`):
 
 ```powershell
 docker compose exec lab python
@@ -222,39 +228,39 @@ docker compose exec lab python
 
 ```python
 >>> from llm import chat
->>> chat([{"role": "user", "content": "你好"}])
+>>> chat([{"role": "user", "content": "Hello"}])
 ```
 
-改了 `main.py` 不需要重新构建，文件夹是挂载进容器的，保存后直接再跑一次即可。
+No rebuild is needed after editing `main.py`: the folder is mounted into the container, so just save and run again.
 
-## 换成云端模型（可选）
+## Using a cloud model (optional)
 
-本机的 1.5B 小模型适合学习原理，但能力有限。想看看同样的代码在强模型上的效果，只要服务商提供 **OpenAI 兼容 API**（DeepSeek、通义千问、Kimi、智谱、OpenAI 等都提供），改 [docker-compose.yml](docker-compose.yml) 里 `lab` 的环境变量就行，代码不用动：
+The local 1.5B model is good for learning how things work, but its abilities are limited. To see the same code with a stronger model, use any provider with an **OpenAI-compatible API** (DeepSeek, Qwen, Kimi, Zhipu, OpenAI and others) and change the `lab` environment variables in [docker-compose.yml](docker-compose.yml). No code changes are needed:
 
 ```yaml
     environment:
-      LLM_BASE_URL: https://api.deepseek.com/v1      # 服务商的 OpenAI 兼容地址
-      LLM_API_KEY: ${LLM_API_KEY}                     # 从本机环境变量读取，不要把 key 写进文件
+      LLM_BASE_URL: https://api.deepseek.com/v1      # the provider's OpenAI-compatible endpoint
+      LLM_API_KEY: ${LLM_API_KEY}                     # read from your environment; never write keys into files
       CHAT_MODEL: deepseek-chat
 ```
 
-然后 `docker compose up -d lab` 重建容器。注意：
+Then recreate the container with `docker compose up -d lab`. Notes:
 
-- embedding（第 4 章）走的是单独的 `EMBED_BASE_URL`，默认仍是本地 Ollama 的 `bge-m3`，所以换了对话模型，第 4 章照样能跑。
-- 调用云端 API 会产生费用，数据会发到服务商。
+- Embeddings (chapter 4) use a separate `EMBED_BASE_URL`, which still points to the local `bge-m3` in Ollama, so chapter 4 keeps working after you switch the chat model.
+- Cloud APIs cost money, and your data is sent to the provider.
 
-## 版本
+## Versions
 
-| 组件 | 版本 |
+| Component | Version |
 |---|---|
 | Ollama | 0.13.0 |
-| 对话模型 | qwen2.5:1.5b |
-| Embedding 模型 | bge-m3 |
+| Chat model | qwen2.5:1.5b |
+| Embedding model | bge-m3 |
 | Python | 3.12 |
-| PyTorch | 2.5.1（CPU） |
+| PyTorch | 2.5.1 (CPU) |
 | scikit-learn | 1.5.2 |
-| openai（Python 客户端） | 1.57.0 |
+| openai (Python client) | 1.57.0 |
 
-## 延伸阅读
+## Further reading
 
-见 [AI 学习路线](AI_学习路线.md#五推荐资料汇总)。
+See the resource list in the [AI learning roadmap](LEARNING_ROADMAP.md#五推荐资料汇总) (Chinese). Most of the courses and articles listed there are in English.

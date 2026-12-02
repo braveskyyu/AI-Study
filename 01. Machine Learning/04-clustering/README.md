@@ -1,41 +1,41 @@
-<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+<p align="right"><a href="README_CN.md">中文</a> | <b>English</b></p>
 
-# 01-04 Clustering：没有标签也能分组
+# 01-04 Clustering: grouping without labels
 
-[⬆ 返回首页](../../README.md) | [01. Machine Learning](../README.md)
+[⬆ Home](../../README.md) | [01. Machine Learning](../README.md)
 
-**场景**：手里有 300 个客户的余额、每月交易次数、刷卡消费和年龄，但**没有人告诉你他们属于哪一类**。想把相似的客户自动分成几群，再分别设计产品和营销。这是**无监督学习**。
+**Scenario**: you have 300 customers' balances, monthly transaction counts, card spending and ages, but **nobody tells you which type each customer is**. You want to group similar customers automatically, then design products and marketing for each group. This is **unsupervised learning**.
 
 ```
-customers.csv（300 人，4 个特征）─► StandardScaler ─► KMeans(k=2..6) ─► 选 k ─► 看每群的平均特征
+customers.csv (300 people, 4 features) ─► StandardScaler ─► KMeans(k=2..6) ─► choose k ─► look at each group's averages
 ```
 
-## 文件说明
+## Files
 
-| 文件 | 作用 |
+| File | Purpose |
 |---|---|
-| [main.py](main.py) | 缩放、选 k、聚类、对照 |
-| [data/customers.csv](data/customers.csv) | 模拟数据。`true_group` 是生成数据时的真实分组，**模型看不到**，只用来最后对照 |
+| [main.py](main.py) | Scaling, choosing k, clustering, comparison |
+| [data/customers.csv](data/customers.csv) | Synthetic data. `true_group` is the real group used to generate the data; **the model never sees it**, it is only used for the final comparison |
 
-## 关键代码
+## Key code
 
 ```python
-X = StandardScaler().fit_transform(df[features])          # 先缩放！
+X = StandardScaler().fit_transform(df[features])          # scale first!
 labels = KMeans(n_clusters=4, n_init=10, random_state=42).fit_predict(X)
-silhouette_score(X, labels)                                # 分得好不好
+silhouette_score(X, labels)                                # how well separated are the groups?
 ```
 
-**KMeans 怎么工作**：随机放 k 个中心点 → 每个客户归到最近的中心 → 中心移到本群的平均位置 → 重复，直到不再变化。
+**How KMeans works**: place k centres at random → assign each customer to the nearest centre → move each centre to the average of its group → repeat until nothing changes.
 
-**为什么必须缩放**：KMeans 用“距离”判断相似。余额的单位是几十到几百（千），年龄是几十，交易次数是个位到几十。不缩放的话，距离几乎完全由余额决定，其他特征等于没用。
+**Why scaling is a must**: KMeans judges similarity by "distance". Balance is in the tens to hundreds (thousands), age in the tens, transaction count from single digits to tens. Without scaling, distance is almost entirely decided by balance and the other features are ignored.
 
-## 运行步骤
+## How to run
 
 ```powershell
 docker compose exec lab python "01. Machine Learning/04-clustering/main.py"
 ```
 
-## 运行结果
+## Output
 
 ```
 == 选 k：轮廓系数 silhouette ==
@@ -62,13 +62,15 @@ cluster
 3                  4             70                0              0
 ```
 
-## 怎么读
+(Sections: choosing k by silhouette score; average features per cluster at k=4 (人数 = count); the model's clusters vs the true groups used to generate the data.)
 
-- **模型只输出 0/1/2/3，群的“意义”是人看平均特征后起的名字**：群 1 年轻、余额低、交易频繁（数字化年轻人）；群 2 余额 42 万、消费高（富裕客户）；群 3 年龄 66、几乎不交易（退休储蓄族）；群 0 是中间的上班族家庭。
-- 对照表显示 300 人里只有 12 人被分到“错”的群，模型在没有任何标签的情况下找回了隐藏的结构。
-- **轮廓系数最高的是 k=3，不是真实的 4。** 富裕客户和退休族都是高余额，靠得较近。指标只是参考，最终选几群要看业务上分出来有没有用。这是无监督学习的常态：**没有标准答案**。
+## How to read it
 
-## 想一想
+- **The model only outputs 0/1/2/3; the "meaning" of each group is a name a person gives after looking at the averages**: cluster 1 is young, low balance, many transactions (digital-native young people); cluster 2 has a 420k balance and high spending (affluent); cluster 3 is 66 years old and barely transacts (retired savers); cluster 0 is the salaried families in the middle.
+- The comparison table shows only 12 of 300 people landed in the "wrong" group: with no labels at all, the model recovered the hidden structure.
+- **The best silhouette score is at k=3, not the true 4.** Affluent customers and retirees both have high balances and sit fairly close together. Metrics are only a guide; how many groups to use depends on whether the groups are useful for the business. This is normal for unsupervised learning: **there is no right answer**.
 
-- 去掉 `StandardScaler()` 再跑一次，对照表会变成什么样？
-- 再加一个特征“是否有房贷”，会怎样影响分群？
+## Try it
+
+- Remove `StandardScaler()` and run again. What does the comparison table look like?
+- Add a feature "has a mortgage". How would it affect the clusters?

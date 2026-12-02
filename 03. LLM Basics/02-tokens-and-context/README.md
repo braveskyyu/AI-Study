@@ -1,51 +1,51 @@
-<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+<p align="right"><a href="README_CN.md">中文</a> | <b>English</b></p>
 
-# 03-02 Tokens and Context：token、上下文和“记忆”
+# 03-02 Tokens and Context: tokens, context and "memory"
 
-[⬆ 返回首页](../../README.md) | [03. LLM Basics](../README.md)
+[⬆ Home](../../README.md) | [03. LLM Basics](../README.md)
 
-**场景**：两个最常被误解的问题：模型按什么计算文字的长度？它为什么能“记住”你上一句说了什么？
+**Scenario**: two of the most misunderstood questions. How does a model measure the length of text? And why can it "remember" what you said in the previous message?
 
 ```
-文字 ─► 分词器 tokenizer ─► token 序列 ─► 模型 ─► 一个一个地生成新 token
+text ─► tokenizer ─► sequence of tokens ─► model ─► generates new tokens one by one
 ```
 
-## 文件说明
+## Files
 
-| 文件 | 作用 |
+| File | Purpose |
 |---|---|
-| [main.py](main.py) | 3 个小实验：数 token、不带历史提问、带历史提问 |
+| [main.py](main.py) | 3 small experiments: count tokens, ask without history, ask with history |
 
-## 关键代码
+## Key code
 
 ```python
-# 只想知道输入有多少 token：max_tokens=1，不用等模型写完整的回答
+# Only want to know the input token count: max_tokens=1, no need to wait for a full answer
 resp = client.chat.completions.create(model=..., messages=[...], max_tokens=1)
-resp.usage.prompt_tokens        # 输入 token 数
-resp.usage.completion_tokens    # 输出 token 数
+resp.usage.prompt_tokens        # input tokens
+resp.usage.completion_tokens    # output tokens
 
-# 多轮对话 = 程序自己保存历史，每次全部发过去
+# Multi-turn chat = the program keeps the history and sends all of it every time
 history = [
-    {"role": "user",      "content": "我叫陈先生，我的账户尾号是 8848。请记住。"},
-    {"role": "assistant", "content": first},          # 模型上一轮的回答
-    {"role": "user",      "content": "我的账户尾号是多少？"},
+    {"role": "user",      "content": "My name is Mr Chen, my account ends in 8848. Please remember."},
+    {"role": "assistant", "content": first},          # the model's previous answer
+    {"role": "user",      "content": "What does my account number end in?"},
 ]
 ```
 
-| 概念 | 意思 |
+| Concept | Meaning |
 |---|---|
-| token | 模型处理文字的最小单位。英文大约一个词或半个词，中文大约一两个汉字。**计费、速度、长度限制都按 token 算** |
-| 分词器 tokenizer | 把文字切成 token 的程序。每个模型有自己的分词器，同一段文字在不同模型里 token 数不同 |
-| 上下文窗口 context window | 一次调用里输入 + 输出加起来最多多少 token。小模型几千，大模型几十万到上百万 |
-| 无状态 stateless | 每次 API 调用都是独立的，模型不会自己记住上一次调用的内容 |
+| Token | The smallest unit a model processes. In English roughly a word or half a word; in Chinese roughly one or two characters. **Cost, speed and length limits are all counted in tokens** |
+| Tokenizer | The program that splits text into tokens. Each model has its own, so the same text gives different token counts in different models |
+| Context window | The maximum number of input + output tokens in one call. Thousands for small models, hundreds of thousands to over a million for large ones |
+| Stateless | Every API call is independent; the model does not remember earlier calls by itself |
 
-## 运行步骤
+## How to run
 
 ```powershell
 docker compose exec lab python "03. LLM Basics/02-tokens-and-context/main.py"
 ```
 
-## 运行结果
+## Output
 
 ```
 == 1. token 数量 ==
@@ -66,13 +66,15 @@ docker compose exec lab python "03. LLM Basics/02-tokens-and-context/main.py"
   这次输入 token = 82：历史越长，每次调用越贵、越慢，……
 ```
 
-## 怎么读
+(Section 1: an empty message already costs 29 tokens (the chat template); then "x tokens, y characters" per text. Section 2: call 1 → "OK, I'll remember your information"; call 2 without history → "Sorry, I can't access your account information". Section 3: call 3 with history → "Your account ends in 8848"; this call used 82 input tokens.)
 
-- **空消息也有 29 个 token**：每次调用，模型的对话模板都会加上默认的 system 提示和角色标记。你付费的 token 比你写的字多。
-- **常见词很省 token**：“Fixed deposit”和“定期存款”都只有 2 个。生僻的长单词会被切成很多小块（34 个字母 → 11 个 token）。数字、账号、横线也很费 token。
-- **第 1 次模型说“我会记住”，第 2 次就忘了。** 它不是在骗你，它只是生成了一句“合理的回答”，但它根本没有记忆的能力。
-- **聊天产品的“记忆”是程序做的**：把历史消息全部重发。所以对话越长，每次调用的输入 token 越多（这里从 30 多涨到 82），越贵、越慢，最终会超出上下文窗口。长对话的常见做法：只保留最近 N 轮、把旧对话总结成一段摘要、或者把重要信息存起来需要时再检索（就是第 4 章的 RAG）。
+## How to read it
 
-## 想一想
+- **Even an empty message costs 29 tokens**: on every call the model's chat template adds a default system prompt and role markers. You pay for more tokens than you write.
+- **Common words are cheap**: "Fixed deposit" and "定期存款" are both just 2 tokens. A rare long word is split into many small pieces (34 letters → 11 tokens). Numbers, account numbers and dashes also cost a lot of tokens.
+- **On call 1 the model says "I'll remember", and on call 2 it has forgotten.** It isn't lying; it simply produced a "reasonable-sounding reply", but it has no ability to remember at all.
+- **A chat product's "memory" is done by the program**: it resends the entire history. So the longer the conversation, the more input tokens per call (here from about 30 up to 82): more expensive, slower, and eventually beyond the context window. Common approaches for long conversations: keep only the last N turns, summarise old turns, or store important facts and retrieve them when needed (that is chapter 4's RAG).
 
-- 写一个循环，让用户在命令行里一直聊天，每轮都把问答追加到 `history`，打印每次的 `prompt_tokens`。聊 10 轮后是多少？
+## Try it
+
+- Write a loop that lets the user keep chatting on the command line, appending each Q&A to `history` and printing `prompt_tokens` every time. What is it after 10 turns?

@@ -1,48 +1,48 @@
-<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+<p align="right"><a href="README_CN.md">中文</a> | <b>English</b></p>
 
-# 04-01 Embeddings：把文字变成向量
+# 04-01 Embeddings: turning text into vectors
 
-[⬆ 返回首页](../../README.md) | [04. RAG](../README.md)
+[⬆ Home](../../README.md) | [04. RAG](../README.md)
 
-**场景**：5 句话，有的意思一样但用词完全不同，有的甚至是英文。计算机怎么知道哪些“意思相近”？
+**Scenario**: 5 sentences. Some mean the same thing in completely different words, one is even in English. How does a computer know which ones "mean something similar"?
 
 ```
-"我的银行卡丢了"  ─► bge-m3 ─► [-0.011, 0.02, -0.082, …]（1024 个数）
-"I lost my bank card" ─► bge-m3 ─► [ … ]
-                                    └─► 两个向量的夹角越小，意思越接近
+"我的银行卡丢了" (I lost my bank card) ─► bge-m3 ─► [-0.011, 0.02, -0.082, …] (1024 numbers)
+"I lost my bank card"                  ─► bge-m3 ─► [ … ]
+                                                    └─► the smaller the angle between the vectors, the closer the meaning
 ```
 
-## 文件说明
+## Files
 
-| 文件 | 作用 |
+| File | Purpose |
 |---|---|
-| [main.py](main.py) | 计算 5 句话两两之间的相似度 |
-| [../../common/llm.py](../../common/llm.py) | `embed()`：调用 embedding API 并把向量归一化 |
+| [main.py](main.py) | Computes the similarity between every pair of the 5 sentences |
+| [../../common/llm.py](../../common/llm.py) | `embed()`: calls the embedding API and normalises the vectors |
 
-## 关键代码
+## Key code
 
 ```python
 resp = client.embeddings.create(model="bge-m3", input=sentences)
 vecs = np.array([d.embedding for d in resp.data])
-vecs = vecs / np.linalg.norm(vecs, axis=1, keepdims=True)   # 归一化：长度都变成 1
-sim = vecs @ vecs.T                                         # 归一化后，点积 = 余弦相似度
+vecs = vecs / np.linalg.norm(vecs, axis=1, keepdims=True)   # normalise: every vector has length 1
+sim = vecs @ vecs.T                                         # after normalising, dot product = cosine similarity
 ```
 
-| 概念 | 意思 |
+| Concept | Meaning |
 |---|---|
-| Embedding（嵌入） | 一个神经网络把一段文字变成固定长度的一串数字。训练目标是：意思相近的文字，向量也相近 |
-| 维度 | 向量有多少个数。bge-m3 是 1024，不同模型不一样，**不同模型的向量不能混用** |
-| 余弦相似度 | 两个向量夹角的余弦，1 = 方向完全一样，0 = 无关。比较 embedding 最常用的方法 |
+| Embedding | A neural network turns a piece of text into a fixed-length list of numbers. It is trained so that texts with similar meaning get similar vectors |
+| Dimension | How many numbers are in the vector. bge-m3 uses 1024; other models differ, and **vectors from different models can't be mixed** |
+| Cosine similarity | The cosine of the angle between two vectors: 1 = exactly the same direction, 0 = unrelated. The most common way to compare embeddings |
 
-Embedding 模型和对话模型（qwen2.5）是**两种不同的模型**：前者只输出向量，不会说话；它很小、很快，适合给成千上万段文档建索引。
+An embedding model and a chat model (qwen2.5) are **two different kinds of models**: the first only outputs vectors and can't talk; it is small and fast, which suits indexing thousands of document passages.
 
-## 运行步骤
+## How to run
 
 ```powershell
 docker compose exec lab python "04. RAG/01-embeddings/main.py"
 ```
 
-## 运行结果
+## Output
 
 ```
 模型 bge-m3：每句话变成一个 1024 维的向量
@@ -63,12 +63,14 @@ docker compose exec lab python "04. RAG/01-embeddings/main.py"
   0.45  今天天气真不错
 ```
 
-## 怎么读
+(The sentences: [0] "I lost my bank card", [1] "I've lost my debit card, what should I do?", [2] the English sentence, [3] "What is the fixed-deposit interest rate?", [4] "The weather is nice today". The matrix is the cosine similarity of every pair; the last section lists sentences by similarity to [0].)
 
-- “我的银行卡丢了”和“借记卡遗失了怎么办”几乎没有相同的字（只有“卡”），相似度却有 0.88。这就是 embedding 的价值：**按意思匹配，而不是按字匹配**。
-- 和英文句子的相似度最高（0.94）：多语言 embedding 模型把不同语言的同一个意思映射到了相近的位置。用中文问题可以搜到英文文档。
-- 无关句子也有 0.4~0.5，不是 0。相似度的**绝对值没有统一标准**，要看相对高低，阈值要在自己的数据上试出来。
+## How to read it
 
-## 想一想
+- [0] and [1] share almost no characters (only 卡, "card"), yet their similarity is 0.88. That is the value of embeddings: **matching by meaning, not by characters**.
+- The English sentence is the most similar of all (0.94): a multilingual embedding model maps the same meaning in different languages to nearby positions. A Chinese question can find English documents.
+- Unrelated sentences still score 0.4–0.5, not 0. **There is no universal scale for the absolute value**; look at relative ranking, and find thresholds by testing on your own data.
 
-- 加一句“我的银行卡没丢”。它和第 0 句的相似度会是多少？（embedding 对否定词往往不敏感，这是它的一个已知弱点。）
+## Try it
+
+- Add the sentence "我的银行卡没丢" ("I did NOT lose my bank card"). What is its similarity to [0]? (Embeddings are often insensitive to negation; this is a known weakness.)

@@ -1,44 +1,44 @@
-<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+<p align="right"><a href="README_CN.md">中文</a> | <b>English</b></p>
 
-# 04-02 Semantic Search：关键词搜索 vs 向量搜索
+# 04-02 Semantic Search: keyword search vs vector search
 
-[⬆ 返回首页](../../README.md) | [04. RAG](../README.md)
+[⬆ Home](../../README.md) | [04. RAG](../README.md)
 
-**场景**：12 条常见问题（FAQ），客户用自己的话提问（“礼拜六开门吗”“户口很久没用了会扣钱吗”），要找到对应的那条 FAQ。
+**Scenario**: 12 frequently asked questions (FAQ). Customers ask in their own words ("礼拜六开门吗" "open on Saturdays?", "户口很久没用了会扣钱吗" "will I be charged if my account is unused for a long time?") and you need to find the matching FAQ entry.
 
 ```
-faq.jsonl（12 条）─► embed 所有问题（建索引，只做一次）
-客户问题 ─► embed ─► 和 12 个向量算相似度 ─► 取最高的一条
+faq.jsonl (12 entries) ─► embed all questions (build the index, once)
+customer question ─► embed ─► similarity with the 12 vectors ─► take the highest
 ```
 
-## 文件说明
+## Files
 
-| 文件 | 作用 |
+| File | Purpose |
 |---|---|
-| [main.py](main.py) | 两种搜索方式的对比 |
-| [data/faq.jsonl](data/faq.jsonl) | 12 条 FAQ（问题 + 答案） |
+| [main.py](main.py) | Compares the two search methods |
+| [data/faq.jsonl](data/faq.jsonl) | 12 FAQ entries (question + answer) |
 
-## 关键代码
+## Key code
 
 ```python
-# 关键词搜索：数共同的字（相当于数据库里的 LIKE '%..%'，简化版）
+# Keyword search: count shared characters (a simplified version of a database LIKE '%..%')
 def keyword_score(query, question):
     return len(set(query) & set(question))
 
-# 向量搜索
-faq_vecs = embed([f["q"] for f in faq])          # 索引：所有 FAQ 只算一次
-best = (faq_vecs @ embed([query])[0]).argmax()   # 查询：和每条算相似度，取最大
+# Vector search
+faq_vecs = embed([f["q"] for f in faq])          # index: embed all FAQ entries once
+best = (faq_vecs @ embed([query])[0]).argmax()   # query: similarity with each, take the max
 ```
 
-真实系统里 `faq_vecs` 会存在**向量数据库**（pgvector、Milvus、Qdrant、Elasticsearch 等）里，数据量大时用近似最近邻（ANN）算法加速，原理和这两行一样。
+In a real system `faq_vecs` lives in a **vector database** (pgvector, Milvus, Qdrant, Elasticsearch, …). With lots of data it uses approximate nearest neighbour (ANN) algorithms for speed, but the principle is the same as these two lines.
 
-## 运行步骤
+## How to run
 
 ```powershell
 docker compose exec lab python "04. RAG/02-semantic-search/main.py"
 ```
 
-## 运行结果
+## Output
 
 ```
 客户问题                   关键词搜索              向量搜索
@@ -55,18 +55,20 @@ docker compose exec lab python "04. RAG/02-semantic-search/main.py"
 命中率：关键词 7/9，向量 9/9
 ```
 
-## 怎么读
+(Columns: customer question, keyword-search result, vector-search result. Final line: hit rate, keyword 7/9, vector 9/9.)
 
-- “礼拜六开门吗”和“网点营业时间是什么？”**一个字都不重合**，关键词搜索只能乱猜；向量搜索知道“礼拜六开门”就是在问营业时间。
-- “钱包被偷了，卡怎么办”里的“怎么办”和错误答案“…扣了怎么办”重合，关键词搜索被带偏了。
-- 关键词搜索并非没用：搜**精确的东西**（产品代码、订单号、人名、错误码）时它比向量搜索可靠。实际项目常用**混合检索**：两种都搜，再合并排序。
+## How to read it
 
-| | 关键词搜索（BM25 等） | 向量搜索 |
+- "礼拜六开门吗" ("open on Saturdays?") and "网点营业时间是什么？" ("what are the branch opening hours?") **share not a single character**. Keyword search can only guess; vector search knows "open on Saturday" is a question about opening hours.
+- In "钱包被偷了，卡怎么办" ("wallet stolen, what about my card?"), the phrase "怎么办" ("what to do") also appears in the wrong FAQ ("…money deducted, what to do?"), and keyword search was led astray.
+- Keyword search isn't useless: for **exact things** (product codes, order numbers, names, error codes) it is more reliable than vector search. Real projects often use **hybrid search**: run both and merge the rankings.
+
+| | Keyword search (BM25 etc.) | Vector search |
 |---|---|---|
-| 匹配依据 | 相同的词 | 相近的意思 |
-| 擅长 | 编号、专有名词、精确短语 | 同义词、口语化表达、跨语言 |
-| 弱点 | 换个说法就找不到 | 精确编号、否定词容易出错 |
+| Matches on | The same words | Similar meaning |
+| Good at | IDs, proper nouns, exact phrases | Synonyms, casual wording, cross-language |
+| Weak at | Rephrased questions | Exact IDs, negation |
 
-## 想一想
+## Try it
 
-- 加一个查询“A12345 号订单的状态”，再加一条包含“A12345”的 FAQ。哪种搜索能找到？
+- Add the query "A12345 号订单的状态" ("status of order A12345") and an FAQ entry containing "A12345". Which search finds it?

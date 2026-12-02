@@ -1,34 +1,36 @@
-<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+<p align="right"><a href="README_CN.md">中文</a> | <b>English</b></p>
 
-# 00. Getting Started（零基础起步）
+# 00. Getting Started
 
-[⬆ 返回首页](../README.md)
+[⬆ Home](../README.md)
 
-这一章给**完全没有 AI 背景**的人准备，两件事：
+This chapter is for people with **no AI background at all**. It covers two things:
 
-1. **工具**：AI 领域几乎都用 Python。这里只讲后面 case 会用到的部分：Python 基本语法、NumPy（数字和向量）、pandas（表格）。
-2. **最核心的一个想法**：什么叫“机器学习”？用 30 行纯 Python 讲清楚。
+1. **Tools**: almost all AI work is done in Python. This chapter covers only what the later cases use: basic Python syntax, NumPy (numbers and vectors) and pandas (tables).
+2. **The single most important idea**: what does "machine learning" actually mean? Explained in 30 lines of plain Python.
 
-如果你已经会 Python，可以直接跳到 [case 04](04-rules-vs-learning/README.md)，它是整个项目的“第一课”。
+If you already know Python, jump straight to [case 04](04-rules-vs-learning/README.md). It is the "first lesson" of the whole project.
 
-## 4 个 case
+> The programs print their output in Chinese. The READMEs show that real output and explain what it means.
 
-| # | 文件夹 | 学什么 |
+## 4 cases
+
+| # | Folder | What you learn |
 |---|---|---|
-| 1 | [01-python](01-python/README.md) | 变量、list、dict、循环、函数、列表推导式、JSON；和 Java 的对照 |
-| 2 | [02-numpy](02-numpy/README.md) | 数组运算、shape、向量、点积和余弦相似度、矩阵乘法 |
-| 3 | [03-pandas](03-pandas/README.md) | 读 CSV、看统计、筛选、加列、分组汇总、缺失值；和 SQL 的对照 |
-| 4 | [04-rules-vs-learning](04-rules-vs-learning/README.md) | **人写规则 vs 从数据中学规则**：数据、模型、参数、训练、评估 |
+| 1 | [01-python](01-python/README.md) | Variables, list, dict, loops, functions, list comprehensions, JSON; compared with Java |
+| 2 | [02-numpy](02-numpy/README.md) | Array operations, shape, vectors, dot product and cosine similarity, matrix multiplication |
+| 3 | [03-pandas](03-pandas/README.md) | Reading CSV, summary statistics, filtering, new columns, group-by, missing values; compared with SQL |
+| 4 | [04-rules-vs-learning](04-rules-vs-learning/README.md) | **Rules written by a person vs rules learned from data**: data, model, parameters, training, evaluation |
 
-## 为什么是 Python
+## Why Python
 
-不是因为 Python 特别快（它的计算其实都交给底层的 C / CUDA 代码），而是因为整个 AI 生态都在这里：NumPy、pandas、scikit-learn、PyTorch、各家大模型 SDK，以及几乎所有教程和论文代码。会 Java 的话，一两天就能看懂本项目的代码。
+Not because Python is especially fast (the heavy computation is handed off to C / CUDA code underneath), but because the whole AI ecosystem lives here: NumPy, pandas, scikit-learn, PyTorch, every LLM vendor's SDK, and almost every tutorial and paper's code. If you know Java, you can read this project's code after a day or two.
 
-## 开始之前
+## Before you start
 
-环境需要已经启动，见首页的[安装](../README.md#安装)。不需要在电脑上安装 Python，代码都在 `lab` 容器里运行。
+The environment must be running; see [Setup](../README.md#setup) on the home page. You don't need Python installed on your machine: all code runs in the `lab` container.
 
-想在容器里随手试几行代码：
+To try a few lines of code in the container:
 
 ```powershell
 docker compose exec lab python

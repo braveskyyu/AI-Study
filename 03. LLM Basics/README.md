@@ -1,42 +1,44 @@
-<p align="right"><b>中文</b> | <a href="README_EN.md">English</a></p>
+<p align="right"><a href="README_CN.md">中文</a> | <b>English</b></p>
 
-# 03. LLM Basics（大语言模型基础）
+# 03. LLM Basics
 
-[⬆ 返回首页](../README.md)
+[⬆ Home](../README.md)
 
-大语言模型（LLM）是一个超大的神经网络（[第 2 章](../02.%20Deep%20Learning/README.md)那种，只是有几十亿到上万亿个参数），用海量文本训练出一个本事：**给一段文字，预测下一个词（token）**。一个词一个词地接着写下去，就成了回答。
+A large language model (LLM) is a huge neural network (like the ones in [chapter 2](../02.%20Deep%20Learning/README.md), but with billions to trillions of parameters), trained on massive amounts of text to do one thing: **given some text, predict the next word (token)**. Keep writing one word at a time and you get an answer.
 
-作为开发者，你不需要自己训练它，而是**通过 API 调用它**。这一章学的就是怎么调用、怎么写提示词、怎么拿到程序能用的结果。
+As a developer you don't train it yourself; you **call it through an API**. This chapter is about how to call it, how to write prompts, and how to get results a program can use.
 
 ```
-你的程序 ──messages（JSON）──► LLM API ──► 回复文本 / JSON / 工具调用
-              ▲                                    │
-              └────────────── 下一轮 ───────────────┘
+your program ──messages (JSON)──► LLM API ──► reply text / JSON / tool call
+     ▲                                              │
+     └──────────────────── next turn ───────────────┘
 ```
 
-## 4 个 case
+> The programs and prompts are in Chinese, so the model answers in Chinese. The READMEs show that real output and explain what it means.
 
-| # | 文件夹 | 学什么 |
+## 4 cases
+
+| # | Folder | What you learn |
 |---|---|---|
-| 1 | [01-first-chat](01-first-chat/README.md) | `messages` 和 3 种角色；system prompt；`temperature`；流式输出 |
-| 2 | [02-tokens-and-context](02-tokens-and-context/README.md) | token 是什么；模型没有记忆；多轮对话 = 每次重发历史；上下文窗口 |
-| 3 | [03-prompt-engineering](03-prompt-engineering/README.md) | 模糊提示 vs 清晰提示 vs few-shot，用 12 条标注数据**量化**对比 |
-| 4 | [04-structured-output](04-structured-output/README.md) | 从自由文本里抽取 JSON；JSON Schema 约束；Pydantic 校验 |
+| 1 | [01-first-chat](01-first-chat/README.md) | `messages` and the 3 roles; system prompt; `temperature`; streaming |
+| 2 | [02-tokens-and-context](02-tokens-and-context/README.md) | What a token is; the model has no memory; multi-turn chat = resending the history; the context window |
+| 3 | [03-prompt-engineering](03-prompt-engineering/README.md) | Vague prompt vs clear prompt vs few-shot, compared **quantitatively** on 12 labelled examples |
+| 4 | [04-structured-output](04-structured-output/README.md) | Extracting JSON from free text; JSON Schema constraints; Pydantic validation |
 
-## 用的是哪个模型
+## Which model
 
-默认用 [Ollama](https://ollama.com/) 在本机运行的 **qwen2.5:1.5b**（阿里通义千问，15 亿参数，约 1 GB）。选它是因为：
+By default the cases use **qwen2.5:1.5b** (Alibaba's Qwen, 1.5 billion parameters, about 1 GB) running locally in [Ollama](https://ollama.com/). It was chosen because it is:
 
-- 免费、不需要 API key、数据不出本机；
-- 中文好，支持工具调用和 JSON 输出；
-- 小到可以在普通笔记本的 CPU 上跑。
+- free, needs no API key, and your data never leaves your machine;
+- good at Chinese, and supports tool calling and JSON output;
+- small enough to run on an ordinary laptop CPU.
 
-代价是它**远不如** Claude、GPT、DeepSeek、Qwen-Max 这些大模型聪明：指令经常不完全遵守、偶尔答非所问。这在学习时反而是好事，问题会暴露得更明显，你会更清楚为什么需要好的提示词、校验和评测。
+The trade-off is that it is **far less capable** than large models like Claude, GPT, DeepSeek or Qwen-Max: it often follows instructions only partly and sometimes misses the point. For learning that is actually useful, because the problems show up more clearly, and you'll see why good prompts, validation and evaluation are needed.
 
-所有代码都通过 **OpenAI 兼容 API** 调用（[common/llm.py](../common/llm.py)），这是目前几乎所有模型服务商都支持的接口。想换成更强的模型，只改环境变量，见首页[换成云端模型](../README.md#换成云端模型可选)。
+All code calls the model through the **OpenAI-compatible API** ([common/llm.py](../common/llm.py)), the interface almost every model provider supports today. To use a stronger model you only change environment variables; see [Using a cloud model](../README.md#using-a-cloud-model-optional) on the home page.
 
-## 开始之前
+## Before you start
 
-环境需要已经启动，并且 `ollama-init` 已经把模型下载完（见首页的[安装](../README.md#安装)）。CPU 上推理比较慢，每个 case 大约运行 30 秒到 3 分钟。
+The environment must be running and `ollama-init` must have finished downloading the models (see [Setup](../README.md#setup) on the home page). Inference on a CPU is slow; each case takes roughly 30 seconds to 3 minutes.
 
-模型输出带有随机性，代码里固定了 `temperature=0` 和 `seed=42`，同一台机器上结果基本可复现，但换了 Ollama 版本或 CPU，结果可能和 README 里的有些出入，这是正常的。
+Model output is random. The code fixes `temperature=0` and `seed=42`, so results are mostly reproducible on the same machine, but with a different Ollama version or CPU your output may differ somewhat from the READMEs. That is normal.
